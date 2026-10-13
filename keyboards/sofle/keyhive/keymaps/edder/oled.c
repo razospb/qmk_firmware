@@ -18,17 +18,12 @@
 // Sets up what the OLED screens display.
 
 /* 32 * 32 logo */
-static void render_logo(void) {
-    static const char PROGMEM raw_logo[] = {
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 192, 32, 64, 128, 128, 128, 64, 32, 192, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 224, 28, 3, 0, 4, 0, 16, 8, 16, 0, 4, 0, 3, 28, 224, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 126, 129, 0, 0, 0, 224, 0, 192, 0, 0, 192, 0, 224, 0, 0, 129, 126, 64, 72, 52, 132, 120, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 3, 2, 3, 1, 1, 3, 2, 3, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0,
-    };
-    oled_write_raw_P(raw_logo, sizeof(raw_logo));
-}
-
-/* 32 * 14 os logos */
-// static const char PROGMEM windows_logo[] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xbc, 0xbc, 0xbe, 0xbe, 0x00, 0xbe, 0xbe, 0xbf, 0xbf, 0xbf, 0xbf, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x07, 0x0f, 0x0f, 0x00, 0x0f, 0x0f, 0x1f, 0x1f, 0x1f, 0x1f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
-
-// static const char PROGMEM mac_logo[] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xc0, 0xf0, 0xf8, 0xf8, 0xf8, 0xf0, 0xf6, 0xfb, 0xfb, 0x38, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x07, 0x0f, 0x1f, 0x1f, 0x0f, 0x0f, 0x1f, 0x1f, 0x0f, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+// static void render_logo(void) {
+//     static const char PROGMEM raw_logo[] = {
+//         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 192, 32, 64, 128, 128, 128, 64, 32, 192, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 224, 28, 3, 0, 4, 0, 16, 8, 16, 0, 4, 0, 3, 28, 224, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 126, 129, 0, 0, 0, 224, 0, 192, 0, 0, 192, 0, 224, 0, 0, 129, 126, 64, 72, 52, 132, 120, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 3, 2, 3, 1, 1, 3, 2, 3, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0,
+//     };
+//     oled_write_raw_P(raw_logo, sizeof(raw_logo));
+// }
 
 /* 5 x 8 lightning bolt */
 static void render_lightning(void) {
@@ -74,20 +69,7 @@ static void print_matrix(void) {
 }
 
 static void print_logo_narrow(void) {
-    render_logo();
-
-    uint8_t n = get_current_wpm();
-    char    wpm_str[4];
-    oled_set_cursor(0, 14);
-    wpm_str[3] = '\0';
-    wpm_str[2] = '0' + n % 10;
-    wpm_str[1] = '0' + (n /= 10) % 10;
-    wpm_str[0] = '0' + n / 10;
-    oled_write(" ", false);
-    oled_write(wpm_str, false);
-
-    oled_set_cursor(0, 15);
-    oled_write(" WPM", false);
+    // Bongo Cat will go here.
 }
 
 static void print_status_narrow(void) {
@@ -128,13 +110,13 @@ static void print_status_narrow(void) {
             oled_write("base ", false);
             break;
         case _RAISE:
-            oled_write("raise", false);
+            oled_write("navig", false);
             break;
         case _LOWER:
-            oled_write("lower", false);
+            oled_write("numer", false);
             break;
         case _ADJUST:
-            oled_write("rdj  ", false);
+            oled_write("auxly", false);
             break;
         default:
             oled_write("undef", false);
