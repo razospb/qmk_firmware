@@ -40,7 +40,7 @@ static void render_lightning(void) {
     }
 }
 
-char wpm[16];
+// char wpm[16];
 
 // Function to draw pixels when keys are pressed. Call this in oled_task_user
 

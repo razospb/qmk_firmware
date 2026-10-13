@@ -21,7 +21,7 @@
 
 // allow to each split have states
 #define SPLIT_OLED_ENABLE
-#define SPLIT_WPM_ENABLE
+// #define SPLIT_WPM_ENABLE
 #define SPLIT_ST7565_ENABLE
 #define SPLIT_TRANSPORT_MIRROR
 // #define SPLIT_LED_STATE_ENABLE
