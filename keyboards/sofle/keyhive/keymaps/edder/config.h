@@ -24,9 +24,23 @@
 // #define SPLIT_WPM_ENABLE
 #define SPLIT_ST7565_ENABLE
 #define SPLIT_TRANSPORT_MIRROR
-// #define SPLIT_LED_STATE_ENABLE
-// #define SPLIT_LAYER_STATE_ENABLE
-// #define SPLIT_MODS_ENABLE
+#define RGBLIGHT_SPLIT
+// #define RGBLED_SPLIT {36, 36}
+#define SPLIT_LED_STATE_ENABLE
+#define SPLIT_LAYER_STATE_ENABLE
+#define SPLIT_MODS_ENABLE
+
+// Mouse settings
+#define MK_KINETIC_SPEED
+
+#define MOUSEKEY_DELAY                5
+#define MOUSEKEY_INTERVAL             8
+#define MOUSEKEY_MOVE_DELTA           45
+
+#define MOUSEKEY_INITIAL_SPEED        200
+#define MOUSEKEY_BASE_SPEED           5500
+#define MOUSEKEY_DECELERATED_SPEED    400
+#define MOUSEKEY_ACCELERATED_SPEED    4500
 
 /* The way how "handedness" is decided (which half is which),
 see https://docs.qmk.fm/#/feature_split_keyboard?id=setting-handedness
@@ -35,19 +49,23 @@ for more options.
 
 // More lighting options in quantum/rgblight/rgblight.h
 #ifdef RGBLIGHT_ENABLE
-#    define RGBLIGHT_DEFAULT_MODE RGBLIGHT_MODE_RAINBOW_SWIRL + 2
+// #    define RGBLIGHT_DEFAULT_MODE RGBLIGHT_MODE_RAINBOW_SWIRL + 2
+#    define RGBLIGHT_DEFAULT_MODE RGBLIGHT_MODE_STATIC_LIGHT
+#    define RGBLIGHT_DEFAULT_HUE 0
+#    define RGBLIGHT_DEFAULT_SAT 0
+#    define RGBLIGHT_DEFAULT_VAL 255
 
 // Disabling some of these is a good way to save flash space.
-#    define RGBLIGHT_EFFECT_ALTERNATING     // 108
-#    define RGBLIGHT_EFFECT_RGB_TEST        // 158
-#    define RGBLIGHT_EFFECT_RAINBOW_MOOD    // 160
-#    define RGBLIGHT_EFFECT_STATIC_GRADIENT // 168
-#    define RGBLIGHT_EFFECT_RAINBOW_SWIRL   // 192
-#    define RGBLIGHT_EFFECT_BREATHING       // 348
-#    define RGBLIGHT_EFFECT_KNIGHT          // 336
+// #    define RGBLIGHT_EFFECT_ALTERNATING     // 108
+// #    define RGBLIGHT_EFFECT_RGB_TEST        // 158
+// #    define RGBLIGHT_EFFECT_RAINBOW_MOOD    // 160
+// #    define RGBLIGHT_EFFECT_STATIC_GRADIENT // 168
+#    define RGBLIGHT_EFFECT_RAINBOW_SWIRL // 192
+// #    define RGBLIGHT_EFFECT_BREATHING       // 348
+// #    define RGBLIGHT_EFFECT_KNIGHT // 336
 // #    define RGBLIGHT_EFFECT_SNAKE           // 406
-// #    define RGBLIGHT_EFFECT_CHRISTMAS       // 508
-// #    define RGBLIGHT_EFFECT_TWINKLE         // 1156
+// #    define RGBLIGHT_EFFECT_CHRISTMAS // 508
+// #    define RGBLIGHT_EFFECT_TWINKLE // 1156
 #endif
 
 // Disabled to save space

@@ -33,79 +33,118 @@ enum custom_keycodes {
 #include "encoder.c"
 
 // Extra keys are added for rotary encoder support in VIA
-#define LAYOUT_via(LA1, LA2, LA3, LA4, LA5, LA6, RA6, RA5, RA4, RA3, RA2, RA1, LB1, LB2, LB3, LB4, LB5, LB6, LB7, RB7, RB6, RB5, RB4, RB3, RB2, RB1, LC1, LC2, LC3, LC4, LC5, LC6, LE1, RE6, RC6, RC5, RC4, RC3, RC2, RC1, LD1, LD2, LD3, LD4, LD5, LD6, LD7, RD7, RD6, RD5, RD4, RD3, RD2, RD1, LE2, LE3, LE4, LE5, LE6, RE5, RE4, RE3, RE2, RE1)               \
-    {                                                                                                                                                                                                                                                                                                                                                            \
-        {LA1, LA2, LA3, LA4, LA5, LA6, KC_NO}, {LB1, LB2, LB3, LB4, LB5, LB6, LB7}, {LC1, LC2, LC3, LC4, LC5, LC6, KC_NO}, {LD1, LD2, LD3, LD4, LD5, LD6, LD7}, {LE2, LE3, LE4, LE5, LE6, LE1, KC_NO}, {RA1, RA2, RA3, RA4, RA5, RA6, KC_NO}, {RB1, RB2, RB3, RB4, RB5, RB6, RB7}, {RC1, RC2, RC3, RC4, RC5, RC6, KC_NO}, {RD1, RD2, RD3, RD4, RD5, RD6, RD7}, { \
-            RE1, RE2, RE3, RE4, RE5, RE6, KC_NO                                                                                                                                                                                                                                                                                                                  \
-        }                                                                                                                                                                                                                                                                                                                                                        \
+#define LAYOUT_via( \
+    LA1, LA2, LA3, LA4, LA5, LA6,           RA6, RA5, RA4, RA3, RA2, RA1, \
+    LB1, LB2, LB3, LB4, LB5, LB6, LB7, RB7, RB6, RB5, RB4, RB3, RB2, RB1, \
+    LC1, LC2, LC3, LC4, LC5, LC6, LE1, RE6, RC6, RC5, RC4, RC3, RC2, RC1, \
+    LD1, LD2, LD3, LD4, LD5, LD6, LD7, RD7, RD6, RD5, RD4, RD3, RD2, RD1, \
+              LE2, LE3, LE4, LE5, LE6, RE5, RE4, RE3, RE2, RE1 \
+    ) \
+    { \
+        { LA1, LA2, LA3, LA4, LA5, LA6, KC_NO }, \
+        { LB1, LB2, LB3, LB4, LB5, LB6, LB7   }, \
+        { LC1, LC2, LC3, LC4, LC5, LC6, KC_NO }, \
+        { LD1, LD2, LD3, LD4, LD5, LD6, LD7   }, \
+        { LE2, LE3, LE4, LE5, LE6, LE1, KC_NO }, \
+        { RA1, RA2, RA3, RA4, RA5, RA6, KC_NO }, \
+        { RB1, RB2, RB3, RB4, RB5, RB6, RB7   }, \
+        { RC1, RC2, RC3, RC4, RC5, RC6, KC_NO }, \
+        { RD1, RD2, RD3, RD4, RD5, RD6, RD7   }, \
+        { RE1, RE2, RE3, RE4, RE5, RE6, KC_NO } \
     }
 
 // Default keymap. This can be changed in Via. Use oled.c to change beavior that Via cannot change.
-const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {/*
-                                                               * QWERTY
-                                                               * ,-----------------------------------------.                    ,-----------------------------------------.
-                                                               * |  `   |   1  |   2  |   3  |   4  |   5  |-------.  E  ,-------|   6  |   7  |   8  |   9  |   0  |  -   |
-                                                               * |------+------+------+------+------+------| VolUp |< N >| Pg Up |------+------+------+------+------+------|
-                                                               * | ESC  |   Q  |   W  |   E  |   R  |   T  |-------.  C  ,-------|   Y  |   U  |   I  |   O  |   P  | Bspc |
-                                                               * |------+------+------+------+------+------| Mute  |< O >|       |------+------+------+------+------+------|
-                                                               * | Tab  |   A  |   S  |   D  |   F  |   G  |-------.  D  ,-------|   H  |   J  |   K  |   L  |   ;  |  '   |
-                                                               * |------+------+------+------+------+------| VolDn |< E >| Pg Dn |------+------+------+------+------+------|
-                                                               * |LShift|   Z  |   X  |   C  |   V  |   B  |-------|  R  |-------|   N  |   M  |   ,  |   .  |   /  |RShift|
-                                                               * `-----------------------------------------/       /      \      \-----------------------------------------'
-                                                               *            | LGUI | LAlt | LCTR |LOWER | /Enter  /        \Space \  |RAISE | RCTR | RAlt | RGUI |
-                                                               *            |      |      |      |      |/       /          \      \ |      |      |      |      |
-                                                               *            `-----------------------------------'            '------''---------------------------'
-                                                               */
+const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
+/*
+ * QWERTY
+ * ,-----------------------------------------.                    ,-----------------------------------------.
+ * | ESC  |   1  |   2  |   3  |   4  |   5  |-------.  E  ,-------|   6  |   7  |   8  |   9  |   0  | Bspc |
+ * |------+------+------+------+------+------| Next  |< N >| MsWUp |------+------+------+------+------+------|
+ * | Tab  |   Q  |   W  |   E  |   R  |   T  |-------.  C  ,-------|   Y  |   U  |   I  |   O  |   P  |  \   |
+ * |------+------+------+------+------+------| Pause |< O >| Mute  |------+------+------+------+------+------|
+ * | CAPS |   A  |   S  |   D  |   F  |   G  |-------.  D  ,-------|   H  |   J  |   K  |   L  |   ;  |  '   |
+ * |------+------+------+------+------+------| Prev  |< E >| MsWDn |------+------+------+------+------+------|
+ * |L Ctrl|   Z  |   X  |   C  |   V  |   B  |-------|  R  |-------|   N  |   M  |   ,  |   .  |   /  |RCtrl |
+ * `-----------------------------------------/       /      \      \-----------------------------------------'
+ *            | LGUI | LAlt |LShift|LOWER | /Space  /        \Enter \  |RAISE |RShift| RAlt | RGUI |
+ *            |      |      |      |      |/       /          \      \ |      |      |      |      |
+ *            `-----------------------------------'            '------''---------------------------'
+ */
 
-                                                              [_QWERTY] = LAYOUT_via(KC_GRV, KC_1, KC_2, KC_3, KC_4, KC_5, KC_6, KC_7, KC_8, KC_9, KC_0, KC_MINS, KC_ESC, KC_Q, KC_W, KC_E, KC_R, KC_T, KC_VOLU, KC_PGUP, KC_Y, KC_U, KC_I, KC_O, KC_P, KC_BSPC, KC_TAB, KC_A, KC_S, KC_D, KC_F, KC_G, KC_MUTE, KC_NO, KC_H, KC_J, KC_K, KC_L, KC_SCLN, KC_QUOT, KC_LSFT, KC_Z, KC_X, KC_C, KC_V, KC_B, KC_VOLD, KC_PGDN, KC_N, KC_M, KC_COMM, KC_DOT, KC_SLSH, KC_RSFT, KC_LGUI, KC_LALT, KC_LCTL, MO(_LOWER), KC_ENT, KC_SPC, MO(_RAISE), KC_RCTL, KC_RALT, KC_RGUI),
+[_QWERTY] = LAYOUT_via(
+  QK_GESC, KC_1   , KC_2   , KC_3   , KC_4   , KC_5   ,                         KC_6    , KC_7   , KC_8   , KC_9   , KC_0   , KC_BSPC,
+   KC_TAB, KC_Q   , KC_W   , KC_E   , KC_R   , KC_T   , KC_MNXT,       MS_WHLU, KC_Y    , KC_U   , KC_I   , KC_O   , KC_P   , KC_BSLS,
+  KC_CAPS, KC_A   , KC_S   , KC_D   , KC_F   , KC_G   , KC_MPLY,       KC_MUTE, KC_H    , KC_J   , KC_K   , KC_L   , KC_SCLN, KC_QUOT,
+  KC_LCTL, KC_Z   , KC_X   , KC_C   , KC_V   , KC_B   , KC_MPRV,       MS_WHLD, KC_N    , KC_M   , KC_COMM, KC_DOT , KC_SLSH, KC_RCTL,
+                    KC_LALT,KC_LGUI , KC_LSFT, MO(_LOWER), KC_SPC ,    KC_ENT ,MO(_RAISE),KC_RSFT, KC_RGUI, KC_RALT
+),
 
-                                                              /* LOWER
-                                                               * ,-----------------------------------------.                    ,-----------------------------------------.
-                                                               * |      |  F1  |  F2  |  F3  |  F4  |  F5  |-------.  E  ,-------|  F6  |  F7  |  F8  |  F9  | F10  | F11  |
-                                                               * |------+------+------+------+------+------|       |< N >|       |------+------+------+------+------+------|
-                                                               * |  `   |   1  |   2  |   3  |   4  |   5  |-------.  C  ,-------|   6  |   7  |   8  |   9  |   0  | F12  |
-                                                               * |------+------+------+------+------+------|       |< O >|       |------+------+------+------+------+------|
-                                                               * | Tab  |   !  |   @  |   #  |   $  |   %  |-------.  D  ,-------|   ^  |   &  |   *  |   (  |   )  |   |  |
-                                                               * |------+------+------+------+------+------|       |< E >|       |------+------+------+------+------+------|
-                                                               * | Shift|  =   |  -   |  +   |   {  |   }  |-------|  R  |-------|   [  |   ]  |   ;  |   :  |   \  | Shift|
-                                                               * `-----------------------------------------/       /      \      \-----------------------------------------'
-                                                               *            | LGUI | LAlt | LCTR |LOWER | /Enter  /        \Space \  |ADJUST| RCTR | RAlt | RGUI |
-                                                               *            |      |      |      |      |/       /          \      \ |      |      |      |      |
-                                                               *            `-----------------------------------'            '------''---------------------------'
-                                                               */
-                                                              [_LOWER] = LAYOUT_via(_______, KC_F1, KC_F2, KC_F3, KC_F4, KC_F5, KC_F6, KC_F7, KC_F8, KC_F9, KC_F10, KC_F11, KC_GRV, KC_1, KC_2, KC_3, KC_4, KC_5, _______, _______, KC_6, KC_7, KC_8, KC_9, KC_0, KC_F12, _______, KC_EXLM, KC_AT, KC_HASH, KC_DLR, KC_PERC, _______, _______, KC_CIRC, KC_AMPR, KC_ASTR, KC_LPRN, KC_RPRN, KC_PIPE, _______, KC_EQL, KC_MINS, KC_PLUS, KC_LCBR, KC_RCBR, _______, _______, KC_LBRC, KC_RBRC, KC_SCLN, KC_COLN, KC_BSLS, _______, _______, _______, _______, _______, _______, _______, MO(_ADJUST), _______, _______, _______),
+/* LOWER
+ * ,-----------------------------------------.                    ,-----------------------------------------.
+ * |  F1  |  F2  |  F3  |  F4  |  F5  |  F6  |-------.  E  ,-------|  F7  |  F8  |  F9  | F10  | F11  | F12  |
+ * |------+------+------+------+------+------|       |< N >| MsWRg |------+------+------+------+------+------|
+ * | Tab  |   !  |   @  |   #  |   $  |   (  |-------.  C  ,-------|   )  |   7  |   8  |   9  |   0  |   _  |
+ * |------+------+------+------+------+------|       |< O >|       |------+------+------+------+------+------|
+ * | CAPS |   %  |   ^  |   &  |   *  |   {  |-------.  D  ,-------|   }  |   4  |   5  |   6  |   :  |   "  |
+ * |------+------+------+------+------+------|       |< E >| MsWLe |------+------+------+------+------+------|
+ * | LCtrl|   =  |   -  |   +  |   ~  |   [  |-------|  R  |-------|   ]  |   1  |   2  |   3  |   `  | RCtrl|
+ * `-----------------------------------------/       /      \      \-----------------------------------------'
+ *            | LGUI | LAlt |LShift|LOWER | /Space  /        \Enter \  |ADJUST|RShift| RAlt | RGUI |
+ *            |      |      |      |      |/       /          \      \ |      |      |      |      |
+ *            `-----------------------------------'            '------''---------------------------'
+ */
+[_LOWER] = LAYOUT_via(
+  KC_F1  , KC_F2  , KC_F3  , KC_F4  , KC_F5  , KC_F6  ,                         KC_F7  , KC_F8  , KC_F9  , KC_F10 , KC_F11 , KC_F12 ,
+  QK_GESC, KC_EXLM, KC_AT  , KC_HASH, KC_DLR , KC_LPRN, _______,       MS_WHLL, KC_RPRN, KC_7   , KC_8   , KC_9   , KC_0   , KC_UNDS,
+  KC_BSPC, KC_PERC, KC_CIRC, KC_AMPR, KC_ASTR, KC_LCBR, _______,       _______, KC_RCBR, KC_4   , KC_5   , KC_6   , KC_COLN, KC_DQT ,
+  _______, KC_EQL , KC_MINS, KC_PLUS, KC_TILD, KC_RBRC, _______,       MS_WHLR, KC_RBRC, KC_1   , KC_2   , KC_3   , KC_GRV , _______,
+                  _______, _______, _______, _______, _______,           _______,MO(_ADJUST), _______, _______, _______
+),
 
-                                                              /* RAISE
-                                                               * ,----------------------------------------.                      ,-----------------------------------------.
-                                                               * |Cycle |      |      |      |      |      |-------.  E  ,-------|      |      |      |      |      |
-                                                               * |------+------+------+------+------+------|       |< N >|       |------+------+------+------+------+------|
-                                                               * | Esc  | Ins  | Pscr | Menu |      |      |-------.  C  ,-------|      |      |  Up  |      | DLine| Bspc |
-                                                               * |------+------+------+------+------+------|       |< O >|       |------+------+------+------+------+------|
-                                                               * | CAPS | LAt  | LCtl |LShift|      |      |-------.  D  ,-------|      | Left | Down | Rigth|  Del | Bspc |
-                                                               * |------+------+------+------+------+------|       |< E >|       |------+------+------+------+------+------|
-                                                               * |Shift | Undo |  Cut | Copy | Paste|      |-------|  R  |-------|      | LStr |      | LEnd |      | Shift|
-                                                               * `-----------------------------------------/      /       \      \-----------------------------------------'
-                                                               *            | LGUI | LAlt | LCTR |ADJUST| /Enter /         \Space \  |RAISE | RCTR | RAlt | RGUI |
-                                                               *            |      |      |      |      |/      /           \      \ |      |      |      |      |
-                                                               *            `----------------------------------'             '------''---------------------------'
-                                                               */
-                                                              [_RAISE] = LAYOUT_via(_______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, KC_INS, KC_PSCR, KC_APP, XXXXXXX, XXXXXXX, _______, _______, KC_PGUP, _______, KC_UP, _______, _______, KC_BSPC, KC_CAPS, KC_LALT, KC_LCTL, KC_LSFT, XXXXXXX, _______, _______, _______, KC_PGDN, KC_LEFT, KC_DOWN, KC_RGHT, KC_DEL, KC_BSPC, _______, KC_UNDO, KC_CUT, KC_COPY, KC_PASTE, XXXXXXX, _______, _______, XXXXXXX, _______, XXXXXXX, _______, XXXXXXX, _______, _______, _______, _______, MO(_ADJUST), _______, _______, _______, _______, _______, _______),
+/* RAISE
+ * ,-----------------------------------------.                    ,-----------------------------------------.
+ * |      |      |      |      |      |      |-------.  E  ,-------|      |      |      |      |      |
+ * |------+------+------+------+------+------|       |< N >|       |------+------+------+------+------+------|
+ * |      | Menu | Ins  | Home | PgUp |LClick |-------.  C  ,-------| M←   | M↓   | M↑   | M→   |      |      |
+ * |------+------+------+------+------+------|       |< O >|       |------+------+------+------+------+------|
+ * |      |      | Del  | End  | PgDn |RClick |-------.  D  ,-------|  H   |  J   |  K   |  L   | Bspc |      |
+ * |------+------+------+------+------+------|       |< E >|       |------+------+------+------+------+------|
+ * | LCtrl| Undo |  Cut | Copy | Paste|      |-------|  R  |-------|      |      |      |      |      | RCtrl|
+ * `-----------------------------------------/       /      \      \-----------------------------------------'
+ *            | LGUI | LAlt |LShift|ADJUST| /Space  /        \Enter \  |RAISE |RShift| RAlt | RGUI |
+ *            |      |      |      |      |/       /          \      \ |      |      |      |      |
+ *            `-----------------------------------'            '------''---------------------------'
+ */
+[_RAISE] = LAYOUT_via(
+  _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX , XXXXXXX,                       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+  _______, KC_APP , KC_INS , KC_HOME, KC_PGUP , MS_BTN1, KC_VOLU,    _______,  MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL , XXXXXXX,
+  _______, KC_LALT, KC_DEL , KC_END , KC_PGDN , MS_BTN2, KC_MUTE,    _______,  KC_LEFT, KC_DOWN, KC_UP  , KC_RGHT, KC_BSPC, XXXXXXX,
+  _______, KC_UNDO, KC_CUT , KC_COPY, KC_PASTE, XXXXXXX, KC_VOLD,    _______,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
+                   _______, _______, _______,MO(_ADJUST), _______,        _______, _______, _______, _______, _______
+),
 
-                                                              /* ADJUST
-                                                               * ,----------------------------------------.                      ,-----------------------------------------.
-                                                               * |Cycle |      |      |      |      |      |-------.  E  ,-------|OSTog |      |      |      |      |
-                                                               * |------+------+------+------+------+------|       |< N >|       |------+------+------+------+------+------|
-                                                               * |      |      |      |      |      |      |-------.  C  ,-------|      |      |      |      |      |      |
-                                                               * |------+------+------+------+------+------|       |< O >|       |------+------+------+------+------+------|
-                                                               * | CAPS |      |      |      |      |      |-------.  D  ,-------|      | VOLDO| MUTE | VOLUP|      |      |
-                                                               * |------+------+------+------+------+------|       |< E >|       |------+------+------+------+------+------|
-                                                               * |      |      |      |      |      |      |-------|  R  |-------|      | PREV | PLAY | NEXT |      |      |
-                                                               * `-----------------------------------------/      /       \      \-----------------------------------------'
-                                                               *            | LGUI | LAlt | LCTR |LOWER | /Enter /         \Space \  |RAISE | RCTR | RAlt | RGUI |
-                                                               *            |      |      |      |      |/      /           \      \ |      |      |      |      |
-                                                               *            `----------------------------------'             '------''---------------------------'
-                                                               */
-                                                              [_ADJUST] = LAYOUT_via(CYCLE, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, CG_TOGG, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______, _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_CAPS, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______, _______, XXXXXXX, KC_VOLD, KC_MUTE, KC_VOLU, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______, _______, XXXXXXX, KC_MPRV, KC_MPLY, KC_MNXT, XXXXXXX, XXXXXXX, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______)};
+/* ADJUST
+ * ,----------------------------------------.                      ,-----------------------------------------.
+ * |Cycle |      |      |      |      |      |-------.  E  ,-------|       |      |      |      |      |OSTog
+ * |------+------+------+------+------+------|       |< N >|       |------+------+------+------+------+------|
+ * |      |      |      |      |      |      |-------.  C  ,-------|      |      |      |      |      |      |
+ * |------+------+------+------+------+------|       |< O >|       |------+------+------+------+------+------|
+ * |      |      |      |      |      |      |-------.  D  ,-------|      | VOLDO| MUTE | VOLUP|      |      |
+ * |------+------+------+------+------+------|       |< E >|       |------+------+------+------+------+------|
+ * |      |      |      |      |      |      |-------|  R  |-------|      | PREV | PLAY | NEXT |      |      |
+ * `-----------------------------------------/      /       \      \-----------------------------------------'
+ *            | LGUI | LAlt | LCTR |LOWER | /Enter /         \Space \  |RAISE | RCTR | RAlt | RGUI |
+ *            |      |      |      |      |/      /           \      \ |      |      |      |      |
+ *            `----------------------------------'             '------''---------------------------'
+ */
+[_ADJUST] = LAYOUT_via(
+    CYCLE, UG_NEXT, UG_HUEU, UG_SATU, UG_VALU, UG_SPDU,                       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, CG_TOGG,
+  UG_TOGG, UG_PREV, UG_HUED, UG_SATD, UG_VALD, UG_SPDD, _______,    _______,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,    _______,  XXXXXXX, KC_VOLD, KC_MUTE, KC_VOLU, XXXXXXX, XXXXXXX,
+  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,    _______,  XXXXXXX, KC_MPRV, KC_MPLY, KC_MNXT, XXXXXXX, XXXXXXX,
+                   _______, _______, _______, _______, _______,        _______, _______, _______, _______,_______
+)
+};
 
 // Custom keycode handling.
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {

@@ -496,15 +496,41 @@ static void backlight_handlers_slave(matrix_row_t master_matrix[], matrix_row_t 
 #if defined(RGBLIGHT_ENABLE) && defined(RGBLIGHT_SPLIT)
 
 static bool rgblight_handlers_master(matrix_row_t master_matrix[], matrix_row_t slave_matrix[]) {
-    static uint32_t     last_update = 0;
+    static uint32_t initial_sync_started = 0;
+    static uint32_t last_update = 0;
+    static bool initial_sync_started_set = false;
+    static bool initial_sync = true;
+
     rgblight_syncinfo_t rgblight_sync;
     rgblight_get_syncinfo(&rgblight_sync);
-    if (send_if_condition(PUT_RGBLIGHT, &last_update, (rgblight_sync.status.change_flags != 0), &rgblight_sync, sizeof(rgblight_sync))) {
+
+    if (!initial_sync_started_set) {
+    initial_sync_started = timer_read32();
+        initial_sync_started_set = true;
+    }
+
+    if (timer_elapsed32(initial_sync_started) >= 3000) {
+        initial_sync = false;
+    }
+
+    if (initial_sync) {
+        rgblight_sync.status.change_flags |=
+            RGBLIGHT_STATUS_CHANGE_MODE |
+            RGBLIGHT_STATUS_CHANGE_HSVS;
+    }
+
+    if (send_if_condition(
+            PUT_RGBLIGHT,
+            &last_update,
+            initial_sync || (rgblight_sync.status.change_flags != 0),
+            &rgblight_sync,
+            sizeof(rgblight_sync))) {
         rgblight_clear_change_flags();
     } else {
         return false;
-    }
-    return true;
+}
+
+return true;
 }
 
 static void rgblight_handlers_slave(matrix_row_t master_matrix[], matrix_row_t slave_matrix[]) {

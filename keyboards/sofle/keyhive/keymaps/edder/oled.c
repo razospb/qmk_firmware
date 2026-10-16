@@ -67,6 +67,65 @@ static void print_matrix(void) {
     }
 }
 
+#ifdef RGBLIGHT_ENABLE
+#    include "rgblight.h"
+
+static const char *get_rgb_mode_name(void) {
+    const uint8_t mode = rgblight_get_mode();
+
+    // RGB is disabled, regardless of the saved mode.
+    if (!rgblight_is_enabled()) {
+        return "off  ";
+    }
+
+    switch (mode) {
+        case RGBLIGHT_MODE_STATIC_LIGHT:
+            return "stat ";
+
+#    ifdef RGBLIGHT_EFFECT_RAINBOW_SWIRL
+        case RGBLIGHT_MODE_RAINBOW_SWIRL:
+            return "swl  ";
+        case RGBLIGHT_MODE_RAINBOW_SWIRL + 1:
+            return "swl+1";
+        case RGBLIGHT_MODE_RAINBOW_SWIRL + 2:
+            return "swl+2";
+        case RGBLIGHT_MODE_RAINBOW_SWIRL + 3:
+            return "swl+3";
+        case RGBLIGHT_MODE_RAINBOW_SWIRL + 4:
+            return "swl+4";
+        case RGBLIGHT_MODE_RAINBOW_SWIRL + 5:
+            return "swl+5";
+#    endif
+
+#    ifdef RGBLIGHT_EFFECT_KNIGHT
+        case RGBLIGHT_MODE_KNIGHT:
+            return "knt  ";
+        case RGBLIGHT_MODE_KNIGHT + 1:
+            return "knt+1";
+        case RGBLIGHT_MODE_KNIGHT + 2:
+            return "knt+2";
+#    endif
+
+#    ifdef RGBLIGHT_EFFECT_TWINKLE
+        case RGBLIGHT_MODE_TWINKLE:
+            return "twk  ";
+        case RGBLIGHT_MODE_TWINKLE + 1:
+            return "twk+1";
+        case RGBLIGHT_MODE_TWINKLE + 2:
+            return "twk+2";
+        case RGBLIGHT_MODE_TWINKLE + 3:
+            return "twk+3";
+        case RGBLIGHT_MODE_TWINKLE + 4:
+            return "twk+4";
+        case RGBLIGHT_MODE_TWINKLE + 5:
+            return "twk+5";
+#    endif
+
+        default:
+            return "other";
+    }
+}
+#endif
 static void print_logo_narrow(void) {
     // Image
     oled_write_raw_P((const char *)karera, sizeof(karera));
@@ -82,7 +141,7 @@ static void print_status_narrow(void) {
     oled_write("-----", false);
 
     oled_set_cursor(0, 4);
-    oled_write("KEYS", false);
+    oled_write("KY:", false);
 
     oled_set_cursor(0, 5);
 
@@ -98,16 +157,16 @@ static void print_status_narrow(void) {
             oled_write("symbl", false);
     }
 
-    oled_set_cursor(0, 8);
+    oled_set_cursor(0, 7);
 
     /* Print current layer */
-    oled_write("LAYER", false);
+    oled_write("LY:  ", false);
 
-    oled_set_cursor(0, 9);
+    oled_set_cursor(0, 8);
 
     switch (get_highest_layer(layer_state)) {
         case _QWERTY:
-            oled_write("base ", false);
+            oled_write("prime", false);
             break;
         case _RAISE:
             oled_write("navig", false);
@@ -121,6 +180,14 @@ static void print_status_narrow(void) {
         default:
             oled_write("undef", false);
     }
+
+#ifdef RGBLIGHT_ENABLE
+    oled_set_cursor(0, 10);
+    oled_write("LT:  ", false);
+
+    oled_set_cursor(0, 11);
+    oled_write(get_rgb_mode_name(), false);
+#endif
 
     print_matrix();
 }
