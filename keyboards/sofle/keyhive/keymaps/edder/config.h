@@ -45,6 +45,106 @@
 #define MOUSEKEY_DECELERATED_SPEED 400
 #define MOUSEKEY_ACCELERATED_SPEED 4500
 
+/* ==========================================================================
+ * HOME ROW MODS & TAP-HOLD CONFIGURATION
+ *
+ * Applies primarily to Mod-Tap (MT) and Layer-Tap (LT) keys.
+ * Some options also affect other dual-role keys.
+ *
+ * BASELINE:
+ *   Intermediate typing: TAPPING_TERM 200, PERMISSIVE_HOLD,
+ *                        QUICK_TAP_TERM 150
+ *
+ *   Aggressive typing:   Try TAPPING_TERM 175, then evaluate
+ *                        CHORDAL_HOLD and/or FLOW_TAP_TERM.
+ *
+ * Change one setting at a time, then compile, flash, and test.
+ * ========================================================================== */
+
+/* --------------------------------------------------------------------------
+ * 1. TAP-HOLD TIMING
+ * -------------------------------------------------------------------------- */
+
+// Maximum time, in milliseconds, for distinguishing tap from hold.
+// Lower = faster hold decisions; higher = easier to register taps.
+#define TAPPING_TERM 200
+
+// Time window, in milliseconds, for repeated taps of dual-role keys.
+// Affects Mod-Tap repeat behavior and TT layer-tap toggles.
+// Must not exceed TAPPING_TERM for the intended effect.
+#define QUICK_TAP_TERM 150
+
+// Optional: Customize TAPPING_TERM for individual keys.
+// Requires get_tapping_term() in keymap.c.
+// #define TAPPING_TERM_PER_KEY
+
+// Optional: Customize QUICK_TAP_TERM for individual keys.
+// Requires get_quick_tap_term() in keymap.c.
+// #define QUICK_TAP_TERM_PER_KEY
+
+/* --------------------------------------------------------------------------
+ * 2. TAP-HOLD DECISION BEHAVIOR
+ * -------------------------------------------------------------------------- */
+
+// Recognize a hold when another key is tapped and released before
+// the dual-role key is released.
+// Recommended starting point for Home Row Mods.
+#define PERMISSIVE_HOLD
+
+// Optional: Recognize a hold as soon as another key is pressed.
+// More aggressive than PERMISSIVE_HOLD; can cause accidental modifiers.
+// Do not enable by default if rolling-key false positives are a problem.
+// #define HOLD_ON_OTHER_KEY_PRESS
+
+// Optional: Restrict hold-on-other-key-press behavior to selected keys.
+// Requires get_hold_on_other_key_press() in keymap.c.
+// #define HOLD_ON_OTHER_KEY_PRESS_PER_KEY
+
+// Optional: Restrict permissive-hold behavior to selected keys.
+// Requires get_permissive_hold() in keymap.c.
+// #define PERMISSIVE_HOLD_PER_KEY
+
+/* --------------------------------------------------------------------------
+ * 3. HOME ROW MOD SAFETY
+ * -------------------------------------------------------------------------- */
+
+// Optional: Opposite-hand rule for tap-hold combinations.
+// Same-hand combinations favor taps; opposite-hand combinations can
+// still trigger holds according to the selected hold decision mode.
+//
+// Check that your QMK version supports this option and that your keymap
+// correctly identifies the hands for your Sofle layout.
+// #define CHORDAL_HOLD
+
+// Optional: Favor taps when a tap-hold key follows a key press quickly.
+// Useful for reducing accidental Home Row Mods during fast typing.
+// Start around 150 ms if supported by your QMK version.
+// #define FLOW_TAP_TERM 150
+
+/* --------------------------------------------------------------------------
+ * 4. TAP-HOLD RELEASE BEHAVIOR
+ * -------------------------------------------------------------------------- */
+
+// Optional: Send the tap key when a dual-role key is released without
+// an intervening key press, even if it was held beyond TAPPING_TERM.
+// Can be undesirable for Home Row Mods: a deliberate modifier hold
+// released on its own may produce the letter instead.
+// #define RETRO_TAPPING
+
+// Optional: Enable per-key Retro Tapping decisions.
+// Requires get_retro_tapping() in keymap.c.
+// #define RETRO_TAPPING_PER_KEY
+
+/* --------------------------------------------------------------------------
+ * 5. ADVANCED / OPTIONAL
+ * -------------------------------------------------------------------------- */
+
+// Optional: Number of taps needed to toggle a TT() layer key.
+// QMK's default is generally 5 unless configured otherwise.
+// QUICK_TAP_TERM also affects tapping-toggle behavior.
+// Uncomment only if you want to explicitly set the toggle count.
+// #define TAPPING_TOGGLE 2
+
 /* The way how "handedness" is decided (which half is which),
 see https://docs.qmk.fm/#/feature_split_keyboard?id=setting-handedness
 for more options.
