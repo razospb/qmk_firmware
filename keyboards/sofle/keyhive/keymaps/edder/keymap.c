@@ -32,6 +32,24 @@ enum custom_keycodes {
 #endif
 #include "encoder.c"
 
+#ifdef OLED_ENABLE
+#    include "transactions.h"
+static bool lyric_sync_pending = false;
+
+void keyboard_post_init_user(void) {
+    transaction_register_rpc(USER_SYNC_LYRIC_INDEX, lyric_index_slave_handler);
+}
+
+void housekeeping_task_user(void) {
+    if (is_keyboard_master() && lyric_sync_pending) {
+        uint8_t index = lyric_get_index();
+        if (transaction_rpc_send(USER_SYNC_LYRIC_INDEX, sizeof(index), &index)) {
+            lyric_sync_pending = false;
+        }
+    }
+}
+#endif
+
 // Extra keys are added for rotary encoder support in VIA
 #define LAYOUT_via( \
     LA1, LA2, LA3, LA4, LA5, LA6,           RA6, RA5, RA4, RA3, RA2, RA1, \
@@ -152,6 +170,17 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     if ((keycode >= SAFE_RANGE) && !(record->event.pressed)) {
         return false;
     }
+
+#ifdef OLED_ENABLE
+    // Advance the right-OLED sentence on key-down while preserving normal key output.
+    if (record->event.pressed &&
+        (keycode == QK_GESC || keycode == KC_SPC || keycode == KC_ENT)) {
+        if (is_keyboard_master()) {
+            lyric_advance();
+            lyric_sync_pending = true;
+        }
+    }
+#endif
 
     switch (keycode) {
         case CYCLE:
