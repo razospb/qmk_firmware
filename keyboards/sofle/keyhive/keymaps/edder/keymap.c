@@ -105,8 +105,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   QK_GESC, KC_1   , KC_2   , KC_3   , KC_4   , KC_5   ,                         KC_6    , KC_7   , KC_8   , KC_9   , KC_0   , KC_BSPC,
    KC_TAB, KC_Q   , KC_W   , KC_E   , KC_R   , KC_T   , KC_MNXT,       MS_WHLU, KC_Y    , KC_U   , KC_I   , KC_O   , KC_P   , KC_BSLS,
   KC_CAPS, HM_A   , HM_S   , HM_D   , HM_F   , KC_G   , KC_MPLY,       KC_MUTE, KC_H    , HM_J   , HM_K   , HM_L   , HM_SCLN, KC_QUOT,
-  KC_LSFT, KC_Z   , KC_X   , KC_C   , KC_V   , KC_B   , KC_MPRV,       MS_WHLD, KC_N    , KC_M   , KC_COMM, KC_DOT , KC_SLSH, KC_RSFT,
-                    KC_LCTL,KC_LALT , KC_LGUI, MO(_LOWER), KC_SPC ,    KC_ENT ,MO(_RAISE),KC_RGUI, KC_RALT, KC_RCTL
+  KC_LGUI, KC_Z   , KC_X   , KC_C   , KC_V   , KC_B   , KC_MPRV,       MS_WHLD, KC_N    , KC_M   , KC_COMM, KC_DOT , KC_SLSH, KC_RGUI,
+                    KC_LCTL,KC_LALT , KC_LSFT, MO(_LOWER), KC_SPC ,    KC_ENT ,MO(_RAISE),KC_RSFT, KC_RALT, KC_RCTL
 ),
 
 /* LOWER
@@ -127,7 +127,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   KC_F1  , KC_F2  , KC_F3  , KC_F4  , KC_F5  , KC_F6  ,                         KC_F7  , KC_F8  , KC_F9  , KC_F10 , KC_F11 , KC_F12 ,
   QK_GESC, KC_EXLM, KC_AT  , KC_HASH, KC_DLR , KC_LPRN, _______,       MS_WHLL, KC_RPRN, KC_7   , KC_8   , KC_9   , KC_0   , KC_UNDS,
   KC_BSPC, KC_PERC, KC_CIRC, KC_AMPR, KC_ASTR, KC_LCBR, _______,       _______, KC_RCBR, KC_4   , KC_5   , KC_6   , KC_COLN, KC_DQT ,
-  _______, KC_EQL , KC_MINS, KC_PLUS, KC_TILD, KC_LBRC, _______,       MS_WHLR, KC_RBRC, KC_1   , KC_2   , KC_3   , KC_GRV , _______,
+  _______, KC_TILD, KC_EQL , KC_MINS, KC_PLUS, KC_LBRC, _______,       MS_WHLR, KC_RBRC, KC_1   , KC_2   , KC_3   , KC_GRV , _______,
                   _______, _______, _______, _______, _______,           _______,MO(_ADJUST), _______, _______, _______
 ),
 
@@ -147,9 +147,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  */
 [_RAISE] = LAYOUT_via(
   _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX , XXXXXXX,                       XXXXXXX, MS_BTN1, MS_BTN2, MS_BTN4, MS_BTN5, XXXXXXX,
-  _______, KC_INS , KC_HOME, KC_PGUP, XXXXXXX, XXXXXXX, KC_VOLU,     _______,  MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL , XXXXXXX,
-  _______, KC_DEL , KC_END , KC_PGDN, MS_BTN1, MS_BTN2, KC_MUTE,     _______,  KC_LEFT, KC_DOWN, KC_UP  , KC_RGHT, KC_BSPC, XXXXXXX,
-  _______, KC_UNDO, KC_CUT , KC_COPY, KC_PASTE, XXXXXXX, KC_VOLD,    _______,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
+  _______, KC_INS , KC_HOME, KC_PGUP, XXXXXXX, XXXXXXX, KC_VOLU,     _______,  MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL , KC_TAB ,
+  _______, KC_DEL , KC_END , KC_PGDN, MS_BTN1, MS_BTN2, KC_MUTE,     _______,  KC_LEFT, KC_DOWN, KC_UP  , KC_RGHT, KC_BSPC, KC_ESC ,
+  _______, KC_UNDO, KC_CUT , KC_COPY, KC_PASTE, XXXXXXX, KC_VOLD,    _______,  MS_WHLR, MS_WHLU, MS_WHLD, MS_WHLL, XXXXXXX, _______,
                    _______, _______, _______,MO(_ADJUST), _______,        _______, _______, _______, _______, _______
 ),
 
@@ -170,7 +170,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 [_ADJUST] = LAYOUT_via(
     CYCLE, UG_NEXT, UG_HUEU, UG_SATU, UG_VALU, UG_SPDU,                       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, CG_TOGG,
   UG_TOGG, UG_PREV, UG_HUED, UG_SATD, UG_VALD, UG_SPDD, _______,    _______,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, MS_BTN1 , MS_BTN2, _______,    _______,  MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL , XXXXXXX,
+  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, MS_BTN1, MS_BTN2, _______,    _______,  MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL , XXXXXXX,
   XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,    _______,  XXXXXXX, KC_MPRV, KC_MPLY, KC_MNXT, XXXXXXX, XXXXXXX,
                    _______, _______, _______, _______, _______,        _______, _______, _______, _______,_______
 )
