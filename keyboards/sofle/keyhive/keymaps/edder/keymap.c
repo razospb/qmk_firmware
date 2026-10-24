@@ -62,6 +62,12 @@ void housekeeping_task_user(void) {
 #define HM_L RCTL_T(KC_L)
 #define HM_SCLN RSFT_T(KC_SCLN)
 
+// Raise Layer Mod-Taps (GACS)
+#define HM_DEL   LSFT_T(KC_DEL)
+#define HM_END   LCTL_T(KC_END)
+#define HM_PGDN  LALT_T(KC_PGDN)
+#define HM_BTN1  LGUI_T(MS_BTN1)
+
 // Extra keys are added for rotary encoder support in VIA
 #define LAYOUT_via( \
     LA1, LA2, LA3, LA4, LA5, LA6,           RA6, RA5, RA4, RA3, RA2, RA1, \
@@ -147,8 +153,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  */
 [_RAISE] = LAYOUT_via(
   _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX , XXXXXXX,                       XXXXXXX, MS_BTN1, MS_BTN2, MS_BTN4, MS_BTN5, XXXXXXX,
-  _______, KC_INS , KC_HOME, KC_PGUP, XXXXXXX, XXXXXXX, KC_VOLU,     _______,  MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL , KC_TAB ,
-  _______, KC_DEL , KC_END , KC_PGDN, MS_BTN1, MS_BTN2, KC_MUTE,     _______,  KC_LEFT, KC_DOWN, KC_UP  , KC_RGHT, KC_BSPC, KC_ESC ,
+  _______, KC_INS , KC_HOME, KC_PGUP, XXXXXXX , XXXXXXX, KC_VOLU,     _______,  MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL , KC_TAB ,
+  _______, HM_DEL , HM_END , HM_PGDN, HM_BTN1 , MS_BTN2, KC_MUTE,     _______,  KC_LEFT, KC_DOWN, KC_UP  , KC_RGHT, KC_BSPC, KC_ESC ,
   _______, KC_UNDO, KC_CUT , KC_COPY, KC_PASTE, XXXXXXX, KC_VOLD,    _______,  MS_WHLR, MS_WHLU, MS_WHLD, MS_WHLL, XXXXXXX, _______,
                    _______, _______, _______,MO(_ADJUST), _______,        _______, _______, _______, _______, _______
 ),
