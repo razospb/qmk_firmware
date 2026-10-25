@@ -45,6 +45,9 @@
 #define MOUSEKEY_DECELERATED_SPEED 400
 #define MOUSEKEY_ACCELERATED_SPEED 4500
 
+// Caps Word Settings
+#define BOTH_SHIFTS_TURNS_ON_CAPS_WORD
+
 /* ==========================================================================
  * HOME ROW MODS & TAP-HOLD CONFIGURATION
  *

@@ -53,11 +53,11 @@ LYRIC(27, "No matter if you're down, get up, 'cause it's alright.");
 LYRIC(28, "You and I, be stuck together. Babangon kahit matumba.");
 LYRIC(29, "Kung ano man ang sabihin nila, 'wag mag-alala, 'di madadala.");
 LYRIC(30, "Through the dark nights, the highlights, you're my lifeline.");
-LYRIC(31, "Paulit-ulit. Iibig, aasa, at uuwing sawi.");
-LYRIC(32, "We were born to live, born to make mistakes.");
-LYRIC(33, "Be you 'cause there ain't none better.");
-LYRIC(34, "You'll get along with a little prayer and a song.");
-LYRIC(35, "Pero kahit mahirap, gagawin ang kailangan.");
+// LYRIC(31, "Paulit-ulit. Iibig, aasa, at uuwing sawi.");
+// LYRIC(32, "We were born to live, born to make mistakes.");
+// LYRIC(33, "Be you 'cause there ain't none better.");
+// LYRIC(34, "You'll get along with a little prayer and a song.");
+// LYRIC(35, "Pero kahit mahirap, gagawin ang kailangan.");
 // LYRIC(36, "Isagad mo ang pangarap, hindi 'yan limitado.");
 // LYRIC(37, "Matagal kong inasam-asam, puso ko ngayo'y ipaparamdam.");
 // LYRIC(38, "The last light lingers longer than expected.");
@@ -68,7 +68,7 @@ static const char *const lyric_sentences[LYRIC_COUNT] PROGMEM = {
     lyric_0, lyric_1, lyric_2, lyric_3, lyric_4, lyric_5, lyric_6, lyric_7, lyric_8, lyric_9, lyric_10,
     lyric_11, lyric_12, lyric_13, lyric_14, lyric_15, lyric_16, lyric_17, lyric_18, lyric_19, lyric_20,
     lyric_21, lyric_22, lyric_23, lyric_24, lyric_25, lyric_26, lyric_27, lyric_28, lyric_29, lyric_30,
-    lyric_31, lyric_32, lyric_33, lyric_34, lyric_35,
+    // lyric_31, lyric_32, lyric_33, lyric_34, lyric_35,
 };
 
 static uint8_t lyric_index = 0;
@@ -183,65 +183,66 @@ static void print_matrix(void) {
     }
 }
 
-#ifdef RGBLIGHT_ENABLE
-#    include "rgblight.h"
+// #ifdef RGBLIGHT_ENABLE
+// #    include "rgblight.h"
+//
+// static const char *get_rgb_mode_name(void) {
+//     const uint8_t mode = rgblight_get_mode();
+//
+//     // RGB is disabled, regardless of the saved mode.
+//     if (!rgblight_is_enabled()) {
+//         return "off  ";
+//     }
+//
+//     switch (mode) {
+//         case RGBLIGHT_MODE_STATIC_LIGHT:
+//             return "stat ";
+//
+// #    ifdef RGBLIGHT_EFFECT_RAINBOW_SWIRL
+//         case RGBLIGHT_MODE_RAINBOW_SWIRL:
+//             return "swl  ";
+//         case RGBLIGHT_MODE_RAINBOW_SWIRL + 1:
+//             return "swl+1";
+//         case RGBLIGHT_MODE_RAINBOW_SWIRL + 2:
+//             return "swl+2";
+//         case RGBLIGHT_MODE_RAINBOW_SWIRL + 3:
+//             return "swl+3";
+//         case RGBLIGHT_MODE_RAINBOW_SWIRL + 4:
+//             return "swl+4";
+//         case RGBLIGHT_MODE_RAINBOW_SWIRL + 5:
+//             return "swl+5";
+// #    endif
+//
+// #    ifdef RGBLIGHT_EFFECT_KNIGHT
+//         case RGBLIGHT_MODE_KNIGHT:
+//             return "knt  ";
+//         case RGBLIGHT_MODE_KNIGHT + 1:
+//             return "knt+1";
+//         case RGBLIGHT_MODE_KNIGHT + 2:
+//             return "knt+2";
+// #    endif
+//
+// #    ifdef RGBLIGHT_EFFECT_TWINKLE
+//         case RGBLIGHT_MODE_TWINKLE:
+//             return "twk  ";
+//         case RGBLIGHT_MODE_TWINKLE + 1:
+//             return "twk+1";
+//         case RGBLIGHT_MODE_TWINKLE + 2:
+//             return "twk+2";
+//         case RGBLIGHT_MODE_TWINKLE + 3:
+//             return "twk+3";
+//         case RGBLIGHT_MODE_TWINKLE + 4:
+//             return "twk+4";
+//         case RGBLIGHT_MODE_TWINKLE + 5:
+//             return "twk+5";
+// #    endif
+//
+//         default:
+//             return "other";
+//     }
+// }
+// #endif
 
-static const char *get_rgb_mode_name(void) {
-    const uint8_t mode = rgblight_get_mode();
-
-    // RGB is disabled, regardless of the saved mode.
-    if (!rgblight_is_enabled()) {
-        return "off  ";
-    }
-
-    switch (mode) {
-        case RGBLIGHT_MODE_STATIC_LIGHT:
-            return "stat ";
-
-#    ifdef RGBLIGHT_EFFECT_RAINBOW_SWIRL
-        case RGBLIGHT_MODE_RAINBOW_SWIRL:
-            return "swl  ";
-        case RGBLIGHT_MODE_RAINBOW_SWIRL + 1:
-            return "swl+1";
-        case RGBLIGHT_MODE_RAINBOW_SWIRL + 2:
-            return "swl+2";
-        case RGBLIGHT_MODE_RAINBOW_SWIRL + 3:
-            return "swl+3";
-        case RGBLIGHT_MODE_RAINBOW_SWIRL + 4:
-            return "swl+4";
-        case RGBLIGHT_MODE_RAINBOW_SWIRL + 5:
-            return "swl+5";
-#    endif
-
-#    ifdef RGBLIGHT_EFFECT_KNIGHT
-        case RGBLIGHT_MODE_KNIGHT:
-            return "knt  ";
-        case RGBLIGHT_MODE_KNIGHT + 1:
-            return "knt+1";
-        case RGBLIGHT_MODE_KNIGHT + 2:
-            return "knt+2";
-#    endif
-
-#    ifdef RGBLIGHT_EFFECT_TWINKLE
-        case RGBLIGHT_MODE_TWINKLE:
-            return "twk  ";
-        case RGBLIGHT_MODE_TWINKLE + 1:
-            return "twk+1";
-        case RGBLIGHT_MODE_TWINKLE + 2:
-            return "twk+2";
-        case RGBLIGHT_MODE_TWINKLE + 3:
-            return "twk+3";
-        case RGBLIGHT_MODE_TWINKLE + 4:
-            return "twk+4";
-        case RGBLIGHT_MODE_TWINKLE + 5:
-            return "twk+5";
-#    endif
-
-        default:
-            return "other";
-    }
-}
-#endif
 static void print_logo_narrow(void) {
     print_lyric_narrow();
 }
@@ -272,12 +273,12 @@ static void print_status_narrow(void) {
             oled_write("symbl", false);
     }
 
-    oled_set_cursor(0, 7);
+    oled_set_cursor(0, 8);
 
     /* Print current layer */
     oled_write("LY:  ", false);
 
-    oled_set_cursor(0, 8);
+    oled_set_cursor(0, 9);
 
     switch (get_highest_layer(layer_state)) {
         case _QWERTY:
@@ -296,13 +297,13 @@ static void print_status_narrow(void) {
             oled_write("undef", false);
     }
 
-#ifdef RGBLIGHT_ENABLE
-    oled_set_cursor(0, 10);
-    oled_write("LT:  ", false);
-
-    oled_set_cursor(0, 11);
-    oled_write(get_rgb_mode_name(), false);
-#endif
+// #ifdef RGBLIGHT_ENABLE
+//     oled_set_cursor(0, 10);
+//     oled_write("LT:  ", false);
+//
+//     oled_set_cursor(0, 11);
+//     oled_write(get_rgb_mode_name(), false);
+// #endif
 
     print_matrix();
 }

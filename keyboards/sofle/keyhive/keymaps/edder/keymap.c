@@ -131,9 +131,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  */
 [_LOWER] = LAYOUT_via(
   KC_F1  , KC_F2  , KC_F3  , KC_F4  , KC_F5  , KC_F6  ,                         KC_F7  , KC_F8  , KC_F9  , KC_F10 , KC_F11 , KC_F12 ,
-  QK_GESC, KC_EXLM, KC_AT  , KC_HASH, KC_DLR , KC_LPRN, _______,       MS_WHLL, KC_RPRN, KC_7   , KC_8   , KC_9   , KC_0   , KC_UNDS,
-  KC_BSPC, KC_PERC, KC_CIRC, KC_AMPR, KC_ASTR, KC_LCBR, _______,       _______, KC_RCBR, KC_4   , KC_5   , KC_6   , KC_COLN, KC_DQT ,
-  _______, KC_TILD, KC_EQL , KC_MINS, KC_PLUS, KC_LBRC, _______,       MS_WHLR, KC_RBRC, KC_1   , KC_2   , KC_3   , KC_GRV , _______,
+  QK_GESC, KC_EXLM, KC_AT  , KC_HASH, KC_DLR , KC_PERC, _______,       MS_WHLL, KC_CIRC, KC_AMPR, KC_ASTR, KC_MINS, KC_PLUS, KC_UNDS,
+  KC_BSPC, KC_1   , KC_2   , KC_3   , KC_4   , KC_5   , _______,       _______, KC_6   , KC_7   , KC_8   , KC_9   , KC_0   , KC_DQT ,
+  _______, KC_TILD, KC_EQL , KC_LBRC, KC_LPRN, KC_LCBR, _______,       MS_WHLR, KC_RCBR, KC_RPRN, KC_RBRC, KC_DOT , KC_GRV , _______,
                   _______, _______, _______, _______, _______,           _______,MO(_ADJUST), _______, _______, _______
 ),
 
