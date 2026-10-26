@@ -27,8 +27,8 @@
 // Sync the right-OLED sentence index from master to slave.
 #define SPLIT_TRANSACTION_IDS_USER USER_SYNC_LYRIC_INDEX
 #define RGBLIGHT_SPLIT
-#undef RGBLED_SPLIT
-#define RGBLED_SPLIT {37, 37}
+// #undef RGBLED_SPLIT
+// #define RGBLED_SPLIT {37, 37}
 #define SPLIT_LED_STATE_ENABLE
 #define SPLIT_LAYER_STATE_ENABLE
 #define SPLIT_MODS_ENABLE
@@ -122,7 +122,7 @@
 // Optional: Favor taps when a tap-hold key follows a key press quickly.
 // Useful for reducing accidental Home Row Mods during fast typing.
 // Start around 150 ms if supported by your QMK version.
-#define FLOW_TAP_TERM 150
+#define FLOW_TAP_TERM 120
 
 /* --------------------------------------------------------------------------
  * 4. TAP-HOLD RELEASE BEHAVIOR
@@ -152,6 +152,13 @@
 see https://docs.qmk.fm/#/feature_split_keyboard?id=setting-handedness
 for more options.
 */
+
+#ifdef RGB_MATRIX_ENABLE
+// #    define ENABLE_RGB_MATRIX_RAINDROPS
+// #    define ENABLE_RGB_MATRIX_STARLIGHT_DUAL_HUE
+// #    define ENABLE_RGB_MATRIX_PIXEL_RAIN
+#    define ENABLE_RGB_MATRIX_STARLIGHT
+#endif
 
 // More lighting options in quantum/rgblight/rgblight.h
 #ifdef RGBLIGHT_ENABLE
