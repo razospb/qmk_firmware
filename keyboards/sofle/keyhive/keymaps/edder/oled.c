@@ -53,11 +53,11 @@ LYRIC(27, "No matter if you're down, get up, 'cause it's alright.");
 LYRIC(28, "You and I, be stuck together. Babangon kahit matumba.");
 LYRIC(29, "Kung ano man ang sabihin nila, 'wag mag-alala, 'di madadala.");
 LYRIC(30, "Through the dark nights, the highlights, you're my lifeline.");
-// LYRIC(31, "Paulit-ulit. Iibig, aasa, at uuwing sawi.");
-// LYRIC(32, "We were born to live, born to make mistakes.");
-// LYRIC(33, "Be you 'cause there ain't none better.");
-// LYRIC(34, "You'll get along with a little prayer and a song.");
-// LYRIC(35, "Pero kahit mahirap, gagawin ang kailangan.");
+LYRIC(31, "Paulit-ulit. Iibig, aasa, at uuwing sawi.");
+LYRIC(32, "We were born to live, born to make mistakes.");
+LYRIC(33, "Be you 'cause there ain't none better.");
+LYRIC(34, "You'll get along with a little prayer and a song.");
+LYRIC(35, "Pero kahit mahirap, gagawin ang kailangan.");
 // LYRIC(36, "Isagad mo ang pangarap, hindi 'yan limitado.");
 // LYRIC(37, "Matagal kong inasam-asam, puso ko ngayo'y ipaparamdam.");
 // LYRIC(38, "The last light lingers longer than expected.");
@@ -68,7 +68,7 @@ static const char *const lyric_sentences[LYRIC_COUNT] PROGMEM = {
     lyric_0, lyric_1, lyric_2, lyric_3, lyric_4, lyric_5, lyric_6, lyric_7, lyric_8, lyric_9, lyric_10,
     lyric_11, lyric_12, lyric_13, lyric_14, lyric_15, lyric_16, lyric_17, lyric_18, lyric_19, lyric_20,
     lyric_21, lyric_22, lyric_23, lyric_24, lyric_25, lyric_26, lyric_27, lyric_28, lyric_29, lyric_30,
-    // lyric_31, lyric_32, lyric_33, lyric_34, lyric_35,
+    lyric_31, lyric_32, lyric_33, lyric_34, lyric_35,
 };
 
 static uint8_t lyric_index = 0;

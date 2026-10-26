@@ -7,3 +7,9 @@ LTO_ENABLE = yes
 ENCODER_ENABLE = yes
 MOUSEKEY_ENABLE = yes
 CAPS_WORD_ENABLE = yes
+# Disabling stuff for saving space
+CONSOLE_ENABLE = no
+CONSOLE_ENABLE = no
+MAGIC_ENABLE = no
+GRAVE_ESC_ENABLE = no
+SPACE_CADET_ENABLE = no

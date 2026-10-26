@@ -27,8 +27,8 @@
 // Sync the right-OLED sentence index from master to slave.
 #define SPLIT_TRANSACTION_IDS_USER USER_SYNC_LYRIC_INDEX
 #define RGBLIGHT_SPLIT
-// #define RGBLED_NUM 72
-// #define RGBLED_SPLIT {36, 36}
+#undef RGBLED_SPLIT
+#define RGBLED_SPLIT {37, 37}
 #define SPLIT_LED_STATE_ENABLE
 #define SPLIT_LAYER_STATE_ENABLE
 #define SPLIT_MODS_ENABLE
@@ -122,7 +122,7 @@
 // Optional: Favor taps when a tap-hold key follows a key press quickly.
 // Useful for reducing accidental Home Row Mods during fast typing.
 // Start around 150 ms if supported by your QMK version.
-// #define FLOW_TAP_TERM 150
+#define FLOW_TAP_TERM 150
 
 /* --------------------------------------------------------------------------
  * 4. TAP-HOLD RELEASE BEHAVIOR
@@ -175,6 +175,7 @@ for more options.
 #endif
 
 // Disabled to save space
+#define LAYER_STATE_8BIT
 #define NO_ACTION_ONESHOT  // 332
 #define NO_ACTION_MACRO    // 0
 #define NO_ACTION_FUNCTION // 0
