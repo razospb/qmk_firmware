@@ -174,8 +174,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  *            `-----------------------------------'            '------''---------------------------'
  */
 [_ADJUST] = LAYOUT_via(
-    CYCLE, UG_NEXT, UG_HUEU, UG_SATU, UG_VALU, UG_SPDU,                       RM_NEXT, RM_HUEU, RM_SATU, RM_VALU, RM_SPDU, CG_TOGG,
-  UG_TOGG, UG_PREV, UG_HUED, UG_SATD, UG_VALD, UG_SPDD, _______,    _______,  RM_PREV, RM_HUED, RM_SATD, RM_VALD, RM_SPDD, RM_TOGG,
+    CYCLE, RM_NEXT, RM_HUEU, RM_SATU, RM_VALU, RM_SPDU,                       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, CG_TOGG,
+  RM_TOGG, RM_PREV, RM_HUED, RM_SATD, RM_VALD, RM_SPDD, _______,    _______,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
   XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, MS_BTN1, MS_BTN2, _______,    _______,  MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL , XXXXXXX,
   XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,    _______,  XXXXXXX, KC_MPRV, KC_MPLY, KC_MNXT, XXXXXXX, XXXXXXX,
                    _______, _______, _______, _______, _______,        _______, _______, _______, _______,_______
