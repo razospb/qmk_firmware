@@ -38,7 +38,7 @@
 
 #define MOUSEKEY_DELAY 5
 #define MOUSEKEY_INTERVAL 8
-#define MOUSEKEY_MOVE_DELTA 50
+#define MOUSEKEY_MOVE_DELTA 75
 
 #define MOUSEKEY_INITIAL_SPEED 200
 #define MOUSEKEY_BASE_SPEED 5500
@@ -147,6 +147,7 @@
 // QUICK_TAP_TERM also affects tapping-toggle behavior.
 // Uncomment only if you want to explicitly set the toggle count.
 // #define TAPPING_TOGGLE 2
+#define SPECULATIVE_HOLD
 
 /* The way how "handedness" is decided (which half is which),
 see https://docs.qmk.fm/#/feature_split_keyboard?id=setting-handedness
