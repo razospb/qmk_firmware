@@ -70,7 +70,7 @@
 
 // Maximum time, in milliseconds, for distinguishing tap from hold.
 // Lower = faster hold decisions; higher = easier to register taps.
-#define TAPPING_TERM 200
+#define TAPPING_TERM 175
 
 // Time window, in milliseconds, for repeated taps of dual-role keys.
 // Affects Mod-Tap repeat behavior and TT layer-tap toggles.
@@ -158,7 +158,9 @@ for more options.
 // #    define ENABLE_RGB_MATRIX_RAINDROPS
 // #    define ENABLE_RGB_MATRIX_STARLIGHT_DUAL_HUE
 // #    define ENABLE_RGB_MATRIX_PIXEL_RAIN
-#    define ENABLE_RGB_MATRIX_STARLIGHT
+// #    define ENABLE_RGB_MATRIX_STARLIGHT
+#    define RGB_MATRIX_MAXIMUM_BRIGHTNESS 159
+#    define RGB_MATRIX_DEFAULT_VAL RGB_MATRIX_MAXIMUM_BRIGHTNESS
 #endif
 
 // More lighting options in quantum/rgblight/rgblight.h
