@@ -50,6 +50,20 @@ void housekeeping_task_user(void) {
 }
 #endif
 
+bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
+    // Turn off the first LED on the left half (Index 0)
+    if (led_min <= 0 && led_max >= 0) {
+        rgb_matrix_set_color(0, 0, 0, 0);
+    }
+
+    // Turn off the first LED on the right half (Replace 36 with your right-half starting index)
+    if (led_min <= 36 && led_max >= 36) {
+        rgb_matrix_set_color(36, 0, 0, 0);
+    }
+
+    return true;
+}
+
 // Left Hand Mod-Taps (GACS)
 #define HM_A LSFT_T(KC_A)
 #define HM_S LCTL_T(KC_S)

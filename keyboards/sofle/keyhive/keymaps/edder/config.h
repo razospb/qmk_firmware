@@ -17,7 +17,8 @@
 
 #pragma once
 
-#define EE_HANDS
+// #define EE_HANDS
+#define MASTER_LEFT
 
 // allow to each split have states
 #define SPLIT_OLED_ENABLE
