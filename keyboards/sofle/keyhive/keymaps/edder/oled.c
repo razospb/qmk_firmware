@@ -16,7 +16,7 @@
  */
 
 // Sentences are explicitly stored in flash to avoid consuming the ATmega32U4 SRAM.
-#define LYRIC_COUNT 31
+#define LYRIC_COUNT 39
 #define LYRIC_COLS 21
 #define LYRIC_ROWS 4
 
@@ -53,14 +53,14 @@ LYRIC(27, "No matter if you're down, get up, 'cause it's alright.");
 LYRIC(28, "You and I, be stuck together. Babangon kahit matumba.");
 LYRIC(29, "Kung ano man ang sabihin nila, 'wag mag-alala, 'di madadala.");
 LYRIC(30, "Through the dark nights, the highlights, you're my lifeline.");
-// LYRIC(31, "Paulit-ulit. Iibig, aasa, at uuwing sawi.");
-// LYRIC(32, "We were born to live, born to make mistakes.");
-// LYRIC(33, "Be you 'cause there ain't none better.");
-// LYRIC(34, "You'll get along with a little prayer and a song.");
-// LYRIC(35, "Pero kahit mahirap, gagawin ang kailangan.");
-// LYRIC(36, "Isagad mo ang pangarap, hindi 'yan limitado.");
-// LYRIC(37, "Matagal kong inasam-asam, puso ko ngayo'y ipaparamdam.");
-// LYRIC(38, "The last light lingers longer than expected.");
+LYRIC(31, "Paulit-ulit. Iibig, aasa, at uuwing sawi.");
+LYRIC(32, "We were born to live, born to make mistakes.");
+LYRIC(33, "Be you 'cause there ain't none better.");
+LYRIC(34, "You'll get along with a little prayer and a song.");
+LYRIC(35, "Pero kahit mahirap, gagawin ang kailangan.");
+LYRIC(36, "Isagad mo ang pangarap, hindi 'yan limitado.");
+LYRIC(37, "Matagal kong inasam-asam, puso ko ngayo'y ipaparamdam.");
+LYRIC(38, "Our hearts are the compass to keep us on track.");
 // LYRIC(39, "For now, this small moment is enough.");
 
 // Append additional lyrics when needed.
@@ -68,7 +68,7 @@ static const char *const lyric_sentences[LYRIC_COUNT] PROGMEM = {
     lyric_0, lyric_1, lyric_2, lyric_3, lyric_4, lyric_5, lyric_6, lyric_7, lyric_8, lyric_9, lyric_10,
     lyric_11, lyric_12, lyric_13, lyric_14, lyric_15, lyric_16, lyric_17, lyric_18, lyric_19, lyric_20,
     lyric_21, lyric_22, lyric_23, lyric_24, lyric_25, lyric_26, lyric_27, lyric_28, lyric_29, lyric_30,
-    // lyric_31, lyric_32, lyric_33, lyric_34, lyric_35,
+    lyric_31, lyric_32, lyric_33, lyric_34, lyric_35, lyric_36, lyric_37, lyric_38,
 };
 
 static uint8_t lyric_index = 0;
@@ -183,65 +183,174 @@ static void print_matrix(void) {
     }
 }
 
-// #ifdef RGBLIGHT_ENABLE
-// #    include "rgblight.h"
-//
-// static const char *get_rgb_mode_name(void) {
-//     const uint8_t mode = rgblight_get_mode();
-//
-//     // RGB is disabled, regardless of the saved mode.
-//     if (!rgblight_is_enabled()) {
-//         return "off  ";
-//     }
-//
-//     switch (mode) {
-//         case RGBLIGHT_MODE_STATIC_LIGHT:
-//             return "stat ";
-//
-// #    ifdef RGBLIGHT_EFFECT_RAINBOW_SWIRL
-//         case RGBLIGHT_MODE_RAINBOW_SWIRL:
-//             return "swl  ";
-//         case RGBLIGHT_MODE_RAINBOW_SWIRL + 1:
-//             return "swl+1";
-//         case RGBLIGHT_MODE_RAINBOW_SWIRL + 2:
-//             return "swl+2";
-//         case RGBLIGHT_MODE_RAINBOW_SWIRL + 3:
-//             return "swl+3";
-//         case RGBLIGHT_MODE_RAINBOW_SWIRL + 4:
-//             return "swl+4";
-//         case RGBLIGHT_MODE_RAINBOW_SWIRL + 5:
-//             return "swl+5";
-// #    endif
-//
-// #    ifdef RGBLIGHT_EFFECT_KNIGHT
-//         case RGBLIGHT_MODE_KNIGHT:
-//             return "knt  ";
-//         case RGBLIGHT_MODE_KNIGHT + 1:
-//             return "knt+1";
-//         case RGBLIGHT_MODE_KNIGHT + 2:
-//             return "knt+2";
-// #    endif
-//
-// #    ifdef RGBLIGHT_EFFECT_TWINKLE
-//         case RGBLIGHT_MODE_TWINKLE:
-//             return "twk  ";
-//         case RGBLIGHT_MODE_TWINKLE + 1:
-//             return "twk+1";
-//         case RGBLIGHT_MODE_TWINKLE + 2:
-//             return "twk+2";
-//         case RGBLIGHT_MODE_TWINKLE + 3:
-//             return "twk+3";
-//         case RGBLIGHT_MODE_TWINKLE + 4:
-//             return "twk+4";
-//         case RGBLIGHT_MODE_TWINKLE + 5:
-//             return "twk+5";
-// #    endif
-//
-//         default:
-//             return "other";
-//     }
-// }
-// #endif
+#ifdef RGB_MATRIX_ENABLE
+#    include "rgb_matrix.h"
+#endif
+
+#ifdef RGB_MATRIX_ENABLE
+
+static const char *get_rgb_matrix_effect_name(void) {
+    if (!rgb_matrix_is_enabled()) {
+        return "off  ";
+    }
+
+    switch (rgb_matrix_get_mode()) {
+        case RGB_MATRIX_SOLID_COLOR: return "solid";
+
+#ifdef ENABLE_RGB_MATRIX_ALPHAS_MODS
+        case RGB_MATRIX_ALPHAS_MODS: return "alpha";
+#endif
+#ifdef ENABLE_RGB_MATRIX_GRADIENT_UP_DOWN
+        case RGB_MATRIX_GRADIENT_UP_DOWN: return "gr-ud";
+#endif
+#ifdef ENABLE_RGB_MATRIX_GRADIENT_LEFT_RIGHT
+        case RGB_MATRIX_GRADIENT_LEFT_RIGHT: return "gr-lr";
+#endif
+#ifdef ENABLE_RGB_MATRIX_BREATHING
+        case RGB_MATRIX_BREATHING: return "brthg";
+#endif
+#ifdef ENABLE_RGB_MATRIX_BAND_SAT
+        case RGB_MATRIX_BAND_SAT: return "bnd-s";
+#endif
+#ifdef ENABLE_RGB_MATRIX_BAND_VAL
+        case RGB_MATRIX_BAND_VAL: return "bnd-v";
+#endif
+#ifdef ENABLE_RGB_MATRIX_BAND_PINWHEEL_SAT
+        case RGB_MATRIX_BAND_PINWHEEL_SAT: return "pwh-s";
+#endif
+#ifdef ENABLE_RGB_MATRIX_BAND_PINWHEEL_VAL
+        case RGB_MATRIX_BAND_PINWHEEL_VAL: return "pwh-v";
+#endif
+#ifdef ENABLE_RGB_MATRIX_BAND_SPIRAL_SAT
+        case RGB_MATRIX_BAND_SPIRAL_SAT: return "spr-s";
+#endif
+#ifdef ENABLE_RGB_MATRIX_BAND_SPIRAL_VAL
+        case RGB_MATRIX_BAND_SPIRAL_VAL: return "spr-v";
+#endif
+#ifdef ENABLE_RGB_MATRIX_CYCLE_ALL
+        case RGB_MATRIX_CYCLE_ALL: return "cy-al";
+#endif
+#ifdef ENABLE_RGB_MATRIX_CYCLE_LEFT_RIGHT
+        case RGB_MATRIX_CYCLE_LEFT_RIGHT: return "cy-lr";
+#endif
+#ifdef ENABLE_RGB_MATRIX_CYCLE_UP_DOWN
+        case RGB_MATRIX_CYCLE_UP_DOWN: return "cy-ud";
+#endif
+#ifdef ENABLE_RGB_MATRIX_RAINBOW_MOVING_CHEVRON
+        case RGB_MATRIX_RAINBOW_MOVING_CHEVRON: return "chvrn";
+#endif
+#ifdef ENABLE_RGB_MATRIX_CYCLE_OUT_IN
+        case RGB_MATRIX_CYCLE_OUT_IN: return "cy-io";
+#endif
+#ifdef ENABLE_RGB_MATRIX_CYCLE_OUT_IN_DUAL
+        case RGB_MATRIX_CYCLE_OUT_IN_DUAL: return "cy-od";
+#endif
+#ifdef ENABLE_RGB_MATRIX_CYCLE_PINWHEEL
+        case RGB_MATRIX_CYCLE_PINWHEEL: return "cy-pw";
+#endif
+#ifdef ENABLE_RGB_MATRIX_CYCLE_SPIRAL
+        case RGB_MATRIX_CYCLE_SPIRAL: return "cy-sp";
+#endif
+#ifdef ENABLE_RGB_MATRIX_DUAL_BEACON
+        case RGB_MATRIX_DUAL_BEACON: return "bcn-d";
+#endif
+#ifdef ENABLE_RGB_MATRIX_RAINBOW_BEACON
+        case RGB_MATRIX_RAINBOW_BEACON: return "bcn-r";
+#endif
+#ifdef ENABLE_RGB_MATRIX_RAINBOW_PINWHEELS
+        case RGB_MATRIX_RAINBOW_PINWHEELS: return "r-pwh";
+#endif
+#ifdef ENABLE_RGB_MATRIX_FLOWER_BLOOMING
+        case RGB_MATRIX_FLOWER_BLOOMING: return "flwer";
+#endif
+#ifdef ENABLE_RGB_MATRIX_RAINDROPS
+        case RGB_MATRIX_RAINDROPS: return "raind";
+#endif
+#ifdef ENABLE_RGB_MATRIX_JELLYBEAN_RAINDROPS
+        case RGB_MATRIX_JELLYBEAN_RAINDROPS: return "jelly";
+#endif
+#ifdef ENABLE_RGB_MATRIX_HUE_BREATHING
+        case RGB_MATRIX_HUE_BREATHING: return "h-brt";
+#endif
+#ifdef ENABLE_RGB_MATRIX_HUE_PENDULUM
+        case RGB_MATRIX_HUE_PENDULUM: return "h-pnd";
+#endif
+#ifdef ENABLE_RGB_MATRIX_HUE_WAVE
+        case RGB_MATRIX_HUE_WAVE: return "h-wve";
+#endif
+#ifdef ENABLE_RGB_MATRIX_PIXEL_FRACTAL
+        case RGB_MATRIX_PIXEL_FRACTAL: return "px-fr";
+#endif
+#ifdef ENABLE_RGB_MATRIX_PIXEL_FLOW
+        case RGB_MATRIX_PIXEL_FLOW: return "px-fl";
+#endif
+#ifdef ENABLE_RGB_MATRIX_PIXEL_RAIN
+        case RGB_MATRIX_PIXEL_RAIN: return "px-rn";
+#endif
+#ifdef ENABLE_RGB_MATRIX_TYPING_HEATMAP
+        case RGB_MATRIX_TYPING_HEATMAP: return "heatm";
+#endif
+#ifdef ENABLE_RGB_MATRIX_DIGITAL_RAIN
+        case RGB_MATRIX_DIGITAL_RAIN: return "dg-rn";
+#endif
+#ifdef ENABLE_RGB_MATRIX_SOLID_REACTIVE_SIMPLE
+        case RGB_MATRIX_SOLID_REACTIVE_SIMPLE: return "rx-sm";
+#endif
+#ifdef ENABLE_RGB_MATRIX_SOLID_REACTIVE
+        case RGB_MATRIX_SOLID_REACTIVE: return "rx-sd";
+#endif
+#ifdef ENABLE_RGB_MATRIX_SOLID_REACTIVE_WIDE
+        case RGB_MATRIX_SOLID_REACTIVE_WIDE: return "rx-sw";
+#endif
+#ifdef ENABLE_RGB_MATRIX_SOLID_REACTIVE_MULTIWIDE
+        case RGB_MATRIX_SOLID_REACTIVE_MULTIWIDE: return "rx-mw";
+#endif
+#ifdef ENABLE_RGB_MATRIX_SOLID_REACTIVE_CROSS
+        case RGB_MATRIX_SOLID_REACTIVE_CROSS: return "rx-cr";
+#endif
+#ifdef ENABLE_RGB_MATRIX_SOLID_REACTIVE_MULTICROSS
+        case RGB_MATRIX_SOLID_REACTIVE_MULTICROSS: return "rx-mc";
+#endif
+#ifdef ENABLE_RGB_MATRIX_SOLID_REACTIVE_NEXUS
+        case RGB_MATRIX_SOLID_REACTIVE_NEXUS: return "rx-nx";
+#endif
+#ifdef ENABLE_RGB_MATRIX_SOLID_REACTIVE_MULTINEXUS
+        case RGB_MATRIX_SOLID_REACTIVE_MULTINEXUS: return "rx-mn";
+#endif
+#ifdef ENABLE_RGB_MATRIX_SPLASH
+        case RGB_MATRIX_SPLASH: return "splsh";
+#endif
+#ifdef ENABLE_RGB_MATRIX_MULTISPLASH
+        case RGB_MATRIX_MULTISPLASH: return "sp-ms";
+#endif
+#ifdef ENABLE_RGB_MATRIX_SOLID_SPLASH
+        case RGB_MATRIX_SOLID_SPLASH: return "sp-ss";
+#endif
+#ifdef ENABLE_RGB_MATRIX_SOLID_MULTISPLASH
+        case RGB_MATRIX_SOLID_MULTISPLASH: return "solms";
+#endif
+#ifdef ENABLE_RGB_MATRIX_STARLIGHT
+        case RGB_MATRIX_STARLIGHT: return "strlg";
+#endif
+#ifdef ENABLE_RGB_MATRIX_STARLIGHT_SMOOTH
+        case RGB_MATRIX_STARLIGHT_SMOOTH: return "st-sm";
+#endif
+#ifdef ENABLE_RGB_MATRIX_STARLIGHT_DUAL_HUE
+        case RGB_MATRIX_STARLIGHT_DUAL_HUE: return "st-dh";
+#endif
+#ifdef ENABLE_RGB_MATRIX_STARLIGHT_DUAL_SAT
+        case RGB_MATRIX_STARLIGHT_DUAL_SAT: return "st-ds";
+#endif
+#ifdef ENABLE_RGB_MATRIX_RIVERFLOW
+        case RGB_MATRIX_RIVERFLOW: return "river";
+#endif
+
+        default:
+            return "unkwn";
+    }
+}
+
+#endif
 
 static void print_logo_narrow(void) {
     print_lyric_narrow();
@@ -256,29 +365,29 @@ static void print_status_narrow(void) {
     oled_set_cursor(0, 1);
     oled_write("-----", false);
 
-    oled_set_cursor(0, 4);
+    oled_set_cursor(0, 3);
     oled_write("KY:", false);
 
-    oled_set_cursor(0, 5);
+    oled_set_cursor(0, 4);
 
     switch (get_highest_layer(default_layer_state)) {
         case _QWERTY:
-            oled_write("qwrty\n", false);
+            oled_write("qwrty", false);
             // oled_write("\n", false);
             break;
-        // case _GAMING:
-        //     oled_write("GAMES", false);
-        //     break;
+        case _COLEMAK:
+            oled_write("clmak", false);
+            break;
         default:
             oled_write("symbl", false);
     }
 
-    oled_set_cursor(0, 8);
+    oled_set_cursor(0, 6);
 
     /* Print current layer */
     oled_write("LY:  ", false);
 
-    oled_set_cursor(0, 9);
+    oled_set_cursor(0, 7);
 
     switch (get_highest_layer(layer_state)) {
         case _QWERTY:
@@ -293,17 +402,32 @@ static void print_status_narrow(void) {
         case _ADJUST:
             oled_write("auxly", false);
             break;
+        case _META:
+            oled_write("meta ", false);
+            break;
+        case _META_RAISE:
+            oled_write("metaR", false);
+            break;
+        case _META_LOWER:
+            oled_write("metaL", false);
+            break;
+        case _META_ADJUST:
+            oled_write("metaA", false);
+            break;
+        case _COLEMAK:
+            oled_write("clmak", false);
+            break;
         default:
             oled_write("undef", false);
     }
 
-// #ifdef RGBLIGHT_ENABLE
-//     oled_set_cursor(0, 10);
-//     oled_write("LT:  ", false);
-//
-//     oled_set_cursor(0, 11);
-//     oled_write(get_rgb_mode_name(), false);
-// #endif
+#ifdef RGB_MATRIX_ENABLE
+    oled_set_cursor(0, 9);
+    oled_write("LT:  ", false);
+
+    oled_set_cursor(0, 10);
+    oled_write(get_rgb_matrix_effect_name(), false);
+#endif
 
     print_matrix();
 }
