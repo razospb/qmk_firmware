@@ -34,7 +34,9 @@
 #define SPLIT_LAYER_STATE_ENABLE
 #define SPLIT_MODS_ENABLE
 
+// Layers & switching
 #define DYNAMIC_KEYMAP_LAYER_COUNT 9
+#define TAPPING_TOGGLE 2
 
 // Mouse settings
 #define MK_KINETIC_SPEED
@@ -148,13 +150,8 @@
 /* --------------------------------------------------------------------------
  * 5. ADVANCED / OPTIONAL
  * -------------------------------------------------------------------------- */
-
-// Optional: Number of taps needed to toggle a TT() layer key.
-// QMK's default is generally 5 unless configured otherwise.
-// QUICK_TAP_TERM also affects tapping-toggle behavior.
-// Uncomment only if you want to explicitly set the toggle count.
-// #define TAPPING_TOGGLE 2
 #define SPECULATIVE_HOLD
+#define ONESHOT_TAP_TOGGLE 2
 
 /* The way how "handedness" is decided (which half is which),
 see https://docs.qmk.fm/#/feature_split_keyboard?id=setting-handedness

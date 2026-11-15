@@ -23,10 +23,10 @@ enum custom_layers {
     _LOWER,
     _RAISE,
     _ADJUST,
-    _META,
-    _META_LOWER,
-    _META_RAISE,
-    _META_ADJUST
+    _HRD,
+    _HRD_A,
+    _HRD_B,
+    _HRD_C
 };
 
 enum custom_keycodes {
@@ -44,18 +44,53 @@ enum custom_keycodes {
 
 #ifdef OLED_ENABLE
 #    include "transactions.h"
-static bool lyric_sync_pending = false;
+
+static bool oled_sync_pending = false;
+static bool oled_sync_initialized = false;
+static oled_sync_data_t oled_last_sent_data;
+
+static bool oled_sync_data_equal(const oled_sync_data_t *a, const oled_sync_data_t *b) {
+    return a->lyric_index == b->lyric_index &&
+           a->hue == b->hue &&
+           a->sat == b->sat &&
+           a->val == b->val &&
+           a->speed == b->speed;
+}
 
 void keyboard_post_init_user(void) {
-    transaction_register_rpc(USER_SYNC_LYRIC_INDEX, lyric_index_slave_handler);
+    transaction_register_rpc(USER_SYNC_LYRIC_INDEX, oled_sync_slave_handler);
+    oled_sync_pending = true;
 }
 
 void housekeeping_task_user(void) {
-    if (is_keyboard_master() && lyric_sync_pending) {
-        uint8_t index = lyric_get_index();
-        if (transaction_rpc_send(USER_SYNC_LYRIC_INDEX, sizeof(index), &index)) {
-            lyric_sync_pending = false;
-        }
+    if (!is_keyboard_master()) {
+        return;
+    }
+
+    oled_sync_data_t data = {
+        .lyric_index = lyric_get_index(),
+        .hue = 0,
+        .sat = 255,
+        .val = 255,
+        .speed = 128,
+    };
+
+#    ifdef RGB_MATRIX_ENABLE
+    data.hue   = rgb_matrix_get_hue();
+    data.sat   = rgb_matrix_get_sat();
+    data.val   = rgb_matrix_get_val();
+    data.speed = rgb_matrix_get_speed();
+#    endif
+
+    if (!oled_sync_pending && oled_sync_initialized &&
+        oled_sync_data_equal(&data, &oled_last_sent_data)) {
+        return;
+    }
+
+    if (transaction_rpc_send(USER_SYNC_LYRIC_INDEX, sizeof(data), &data)) {
+        oled_last_sent_data = data;
+        oled_sync_initialized = true;
+        oled_sync_pending = false;
     }
 }
 #endif
@@ -147,7 +182,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_TAB, KC_Q   , KC_W   , KC_E   , KC_R   , KC_T   , KC_MNXT,       MS_WHLU, KC_Y    , KC_U   , KC_I   , KC_O   , KC_P   , KC_BSLS,
     KC_CAPS, HM_A   , HM_S   , HM_D   , HM_F   , KC_G   , KC_MPLY,       KC_MUTE, KC_H    , HM_J   , HM_K   , HM_L   , HM_SCLN, KC_QUOT,
     KC_LGUI, KC_Z   , KC_X   , KC_C   , KC_V   , KC_B   , KC_MPRV,       MS_WHLD, KC_N    , KC_M   , KC_COMM, KC_DOT , KC_SLSH, KC_RGUI,
-                   KC_LCTL,KC_LALT , OS_LSFT, MO(_LOWER), KC_SPC ,    KC_ENT ,MO(_RAISE),OS_RSFT, KC_RALT, KC_RCTL
+                   KC_LCTL,KC_LALT , OS_LSFT, TT(_LOWER), KC_SPC ,    KC_ENT ,TT(_RAISE),OS_RSFT, KC_RALT, KC_RCTL
     ),
 
     /* LOWER
@@ -209,51 +244,51 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     *            `-----------------------------------'            '------''---------------------------'
     */
     [_ADJUST] = LAYOUT_via(
-        CYCLE, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, TO(_META),
+        CYCLE, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, TO(_HRD),
     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, MS_BTN1, MS_BTN2, XXXXXXX,    XXXXXXX,  MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL , XXXXXXX,
     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
                     _______, _______, _______, _______, _______,        _______, _______, _______, _______,_______
     ),
 
-    [_META] = LAYOUT_via(
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_NEXT,    RM_SPDU, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_TOGG,    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_PREV,    RM_SPDD, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-                KC_LCTL, KC_LALT, OS_LSFT, MO(_META_LOWER), KC_SPC,    KC_ENT, MO(_META_RAISE), OS_RSFT, KC_RALT, KC_RCTL
+    [_HRD] = LAYOUT_via(
+        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      TO(_HRD)       , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_NEXT,    RM_HUEU, TO(_HRD_A) , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_TOGG,    XXXXXXX, TO(_HRD_B) , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_PREV,    RM_HUED, TO(_HRD_C), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+                          XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    TO(_QWERTY), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX
     ),
 
-    [_META_LOWER] = LAYOUT_via(
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_HUEU,    RM_VALU, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_HUED,    RM_VALD, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-                        _______, _______, _______, _______, _______,    _______, MO(_META_ADJUST), _______, _______, _______
+    [_HRD_A] = LAYOUT_via(
+        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      TO(_HRD)       , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_NEXT,    RM_SATU, TO(_HRD_A) , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_TOGG,    XXXXXXX, TO(_HRD_B) , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_PREV,    RM_SATD, TO(_HRD_C), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+                          XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    TO(_QWERTY), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX
     ),
 
-    [_META_RAISE] = LAYOUT_via(
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    RM_SATU, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    RM_SATD, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-                        _______, _______, _______, MO(_META_ADJUST), _______,    _______, _______, _______, _______, _______
+    [_HRD_B] = LAYOUT_via(
+        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      TO(_HRD)       , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_NEXT,    RM_VALU, TO(_HRD_A) , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_TOGG,    XXXXXXX, TO(_HRD_B) , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_PREV,    RM_VALD, TO(_HRD_C), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+                          XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    TO(_QWERTY), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX
     ),
 
-    [_META_ADJUST] = LAYOUT_via(
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, TO(_QWERTY),
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-                        _______, _______, _______, _______, _______,    _______, _______, _______, _______, _______
+    [_HRD_C] = LAYOUT_via(
+        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      TO(_HRD)       , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_NEXT,    RM_SPDU, TO(_HRD_A) , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_TOGG,    XXXXXXX, TO(_HRD_B) , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_PREV,    RM_SPDD, TO(_HRD_C), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+                          XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    TO(_QWERTY), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX
     ),
 
     [_COLEMAK] = LAYOUT_via(
-    KC_ESC, KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                         KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    KC_BSPC,
+    KC_ESC, KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                          KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    KC_BSPC,
     KC_TAB, KC_Q,    KC_W,    KC_F,    KC_P,    KC_B,    KC_MNXT,     MS_WHLU, KC_J,    KC_L,    KC_U,    KC_Y,    KC_SCLN, KC_BSLS,
     KC_CAPS, CM_A,   CM_R,    CM_S,    CM_T,    KC_G,    KC_MPLY,     KC_MUTE, KC_M,    CM_N,    CM_E,    CM_I,    CM_O,    KC_QUOT,
     KC_LGUI, KC_Z,   KC_X,    KC_C,    KC_D,    KC_V,    KC_MPRV,     MS_WHLD, KC_K,    KC_H,    KC_COMM, KC_DOT,  KC_SLSH, KC_RGUI,
-                  KC_LCTL,KC_LALT , OS_LSFT, _______, KC_SPC ,    KC_ENT ,_______,OS_RSFT, KC_RALT, KC_RCTL
+                  KC_LCTL, KC_LALT, OS_LSFT, _______,    KC_SPC ,     KC_ENT , _______, OS_RSFT, KC_RALT, KC_RCTL
 ),
 };
 
@@ -270,7 +305,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         (keycode == QK_GESC || keycode == KC_SPC || keycode == KC_ENT)) {
         if (is_keyboard_master()) {
             lyric_advance();
-            lyric_sync_pending = true;
+            oled_sync_pending = true;
         }
     }
 #endif
