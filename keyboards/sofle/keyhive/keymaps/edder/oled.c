@@ -20,6 +20,26 @@
 #define LYRIC_COLS 21
 #define LYRIC_ROWS 4
 
+
+// Small split-RPC payload shared by the master and slave OLEDs.
+typedef struct {
+    uint8_t lyric_index;
+    uint8_t hue;
+    uint8_t sat;
+    uint8_t val;
+    uint8_t speed;
+} oled_sync_data_t;
+
+// The slave OLED renders these values. The master sends updates only when
+// the lyric index or one of the RGB Matrix values changes.
+static oled_sync_data_t oled_slave_data = {
+    .lyric_index = 0,
+    .hue = 0,
+    .sat = 255,
+    .val = 255,
+    .speed = 128,
+};
+
 // Max = "Small steps carry us! Through quiet nights toward brighter days one word at a time!!"
 #define LYRIC(n, sentence) static const char lyric_##n[] PROGMEM = sentence
 LYRIC(0, "Oh, kalami, oh, kalami when you're talking to me.");
@@ -87,12 +107,15 @@ uint8_t lyric_get_index(void) {
     return lyric_index;
 }
 
-// Called on the slave half when the master sends its selected sentence index.
-void lyric_index_slave_handler(uint8_t in_buflen, const void *in_data, uint8_t out_buflen, void *out_data) {
+// Called on the slave half when the master sends lyric and RGB Matrix state.
+void oled_sync_slave_handler(uint8_t in_buflen, const void *in_data, uint8_t out_buflen, void *out_data) {
     (void)out_buflen;
     (void)out_data;
-    if (in_buflen == sizeof(uint8_t)) {
-        lyric_set_index(*(const uint8_t *)in_data);
+
+    if (in_buflen == sizeof(oled_sync_data_t)) {
+        const oled_sync_data_t *data = (const oled_sync_data_t *)in_data;
+        oled_slave_data = *data;
+        lyric_set_index(data->lyric_index);
     }
 }
 
@@ -195,10 +218,10 @@ static const char *get_rgb_matrix_effect_name(void) {
     }
 
     switch (rgb_matrix_get_mode()) {
-        case RGB_MATRIX_SOLID_COLOR: return "solid";
+        case RGB_MATRIX_SOLID_COLOR: return "solid\n     ";
 
 #ifdef ENABLE_RGB_MATRIX_ALPHAS_MODS
-        case RGB_MATRIX_ALPHAS_MODS: return "alpha";
+        case RGB_MATRIX_ALPHAS_MODS: return "alpha\n     ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_GRADIENT_UP_DOWN
         case RGB_MATRIX_GRADIENT_UP_DOWN: return "gr-ud";
@@ -352,7 +375,94 @@ static const char *get_rgb_matrix_effect_name(void) {
 
 #endif
 
+#ifdef RGB_MATRIX_ENABLE
+// QMK currently exposes OLED rotation through oled_init_user() only.
+// The driver keeps these two state variables globally; updating them on
+// the slave switches its software rendering map between 180 and 270 degrees.
+extern oled_rotation_t oled_rotation;
+extern uint8_t oled_rotation_width;
+
+static void set_slave_oled_rotation(oled_rotation_t rotation) {
+    if (is_keyboard_master() || oled_rotation == rotation) {
+        return;
+    }
+
+    oled_rotation = rotation;
+    oled_rotation_width = (rotation & OLED_ROTATION_90)
+                              ? OLED_DISPLAY_HEIGHT
+                              : OLED_DISPLAY_WIDTH;
+
+    // Rebuild the complete buffer using the new coordinate system.
+    oled_clear();
+}
+
+static void print_meta_value_narrow(const char *label, uint8_t value) {
+    char value_text[4] = {
+        (char)('0' + (value / 100)),
+        (char)('0' + ((value / 10) % 10)),
+        (char)('0' + (value % 10)),
+        '\0'
+    };
+
+    oled_clear();
+
+    // Header and three-digit value, centered on the 21-column display.
+    oled_set_cursor(1, 0);
+    oled_write(label, false);
+
+    oled_set_cursor(1, 1);
+    oled_write(value_text, false);
+
+    // Portrait bar for a 128x32 OLED rendered at 270 degrees:
+    // logical canvas is 32px wide by 128px tall.
+    // A value of 0 is empty; 255 fills the complete bar.
+    const uint8_t bar_x      = 8;
+    const uint8_t bar_width  = 16;
+    const uint8_t bar_top    = 32;
+    const uint8_t bar_bottom = 127;
+    const uint8_t bar_height = bar_bottom - bar_top + 1;
+    uint8_t fill_height = ((uint16_t)value * bar_height + 254) / 255;
+    uint8_t fill_top = bar_bottom + 1 - fill_height;
+
+    for (uint8_t x = bar_x; x < bar_x + bar_width; x++) {
+        for (uint8_t y = fill_top; y <= bar_bottom && fill_height > 0; y++) {
+            oled_write_pixel(x, y, true);
+        }
+    }
+}
+
+static void print_meta_narrow(uint8_t layer) {
+    switch (layer) {
+        case _HRD:
+            print_meta_value_narrow("Hue", oled_slave_data.hue);
+            break;
+        case _HRD_A:
+            print_meta_value_narrow("Sat", oled_slave_data.sat);
+            break;
+        case _HRD_B:
+            print_meta_value_narrow("Val", oled_slave_data.val);
+            break;
+        case _HRD_C:
+            print_meta_value_narrow("Spd", oled_slave_data.speed);
+            break;
+        default:
+            print_lyric_narrow();
+            break;
+    }
+}
+#endif
+
 static void print_logo_narrow(void) {
+#ifdef RGB_MATRIX_ENABLE
+    uint8_t layer = get_highest_layer(layer_state);
+    if (layer >= _HRD && layer <= _HRD_C) {
+        set_slave_oled_rotation(OLED_ROTATION_270);
+        print_meta_narrow(layer);
+        return;
+    }
+
+    set_slave_oled_rotation(OLED_ROTATION_180);
+#endif
     print_lyric_narrow();
 }
 
@@ -366,14 +476,13 @@ static void print_status_narrow(void) {
     oled_write("-----", false);
 
     oled_set_cursor(0, 3);
-    oled_write("KY:", false);
+    oled_write("KY:  ", false);
 
     oled_set_cursor(0, 4);
 
     switch (get_highest_layer(default_layer_state)) {
         case _QWERTY:
             oled_write("qwrty", false);
-            // oled_write("\n", false);
             break;
         case _COLEMAK:
             oled_write("clmak", false);
@@ -402,17 +511,17 @@ static void print_status_narrow(void) {
         case _ADJUST:
             oled_write("auxly", false);
             break;
-        case _META:
-            oled_write("meta ", false);
+        case _HRD:
+            oled_write("hrd-0", false);
             break;
-        case _META_RAISE:
-            oled_write("metaR", false);
+        case _HRD_A:
+            oled_write("hrd-A", false);
             break;
-        case _META_LOWER:
-            oled_write("metaL", false);
+        case _HRD_B:
+            oled_write("hrd-B", false);
             break;
-        case _META_ADJUST:
-            oled_write("metaA", false);
+        case _HRD_C:
+            oled_write("hrd-C", false);
             break;
         case _COLEMAK:
             oled_write("clmak", false);
