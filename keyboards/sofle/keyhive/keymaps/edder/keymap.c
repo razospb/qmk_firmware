@@ -15,6 +15,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <stdint.h>
 #include QMK_KEYBOARD_H
 
 enum custom_layers {
@@ -154,6 +155,23 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
 #define CM_I    RCTL_T(KC_I)
 #define CM_O    RSFT_T(KC_O)
 
+/* ==========================================================================
+ * COMBOS
+ * ========================================================================== */
+
+enum combos {
+    KL_BSPC,
+    JK_ESC,
+};
+
+const uint16_t PROGMEM kl_combo[] = {HM_K, HM_L, COMBO_END};
+const uint16_t PROGMEM jk_combo[] = {HM_J, HM_K, COMBO_END};
+
+combo_t key_combos[] = {
+    [KL_BSPC] = COMBO(kl_combo, KC_BSPC),
+    [JK_ESC] = COMBO(jk_combo, KC_ESC),
+};
+
 // Extra keys are added for rotary encoder support in VIA
 #define LAYOUT_via( \
     LA1, LA2, LA3, LA4, LA5, LA6,           RA6, RA5, RA4, RA3, RA2, RA1, \
@@ -260,10 +278,10 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     *            `-----------------------------------'            '------''---------------------------'
     */
     [_ADJUST] = LAYOUT_via(
-        CYCLE, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, TO(_OPT),
+      CYCLE, DM_REC1, DM_PLY1, DM_REC2, DM_PLY2, DM_RSTP,                       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, TO(_OPT),
     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, MS_BTN1, MS_BTN2, XXXXXXX,    XXXXXXX,  MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL , XXXXXXX,
-    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX,  XXXXXXX, CM_TOGG, QK_REP , QK_AREP, XXXXXXX, XXXXXXX,
                     _______, _______, _______, _______, _______,        _______, _______, _______, _______,_______
     ),
 

@@ -10,6 +10,9 @@ LTO_ENABLE = yes
 ENCODER_ENABLE = yes
 MOUSEKEY_ENABLE = yes
 CAPS_WORD_ENABLE = yes
+DYNAMIC_MACRO_ENABLE = yes
+REPEAT_KEY_ENABLE = yes
+COMBO_ENABLE = yes
 # Disabling stuff for saving space
 RGBLIGHT_ENABLE = no
 WPM_ENABLE = no

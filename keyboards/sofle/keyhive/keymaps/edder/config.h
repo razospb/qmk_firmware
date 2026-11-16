@@ -86,14 +86,6 @@
 // Must not exceed TAPPING_TERM for the intended effect.
 #define QUICK_TAP_TERM 150
 
-// Optional: Customize TAPPING_TERM for individual keys.
-// Requires get_tapping_term() in keymap.c.
-// #define TAPPING_TERM_PER_KEY
-
-// Optional: Customize QUICK_TAP_TERM for individual keys.
-// Requires get_quick_tap_term() in keymap.c.
-// #define QUICK_TAP_TERM_PER_KEY
-
 /* --------------------------------------------------------------------------
  * 2. TAP-HOLD DECISION BEHAVIOR
  * -------------------------------------------------------------------------- */
@@ -107,14 +99,6 @@
 // More aggressive than PERMISSIVE_HOLD; can cause accidental modifiers.
 // Do not enable by default if rolling-key false positives are a problem.
 // #define HOLD_ON_OTHER_KEY_PRESS
-
-// Optional: Restrict hold-on-other-key-press behavior to selected keys.
-// Requires get_hold_on_other_key_press() in keymap.c.
-// #define HOLD_ON_OTHER_KEY_PRESS_PER_KEY
-
-// Optional: Restrict permissive-hold behavior to selected keys.
-// Requires get_permissive_hold() in keymap.c.
-// #define PERMISSIVE_HOLD_PER_KEY
 
 /* --------------------------------------------------------------------------
  * 3. HOME ROW MOD SAFETY
