@@ -497,7 +497,7 @@ static const char *get_rgb_matrix_effect_name(void) {
         case RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_RIPPLE:   return "fx-rp";
         case RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_SPARKLE:  return "fx-sp";
         case RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_VORTEX:   return "fx-vt";
-        case RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_REACTIVE: return "fx-fl";
+        case RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_REACTIVE: return "fx-rc";
 #endif
 
         default:

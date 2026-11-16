@@ -38,7 +38,7 @@
 #define DYNAMIC_KEYMAP_LAYER_COUNT 6
 #define TAPPING_TOGGLE 2
 
-// Mouse settings
+// Kinetic Mode Mouse settings
 #define MK_KINETIC_SPEED
 
 #define MOUSEKEY_DELAY 5
@@ -52,6 +52,11 @@
 
 // Caps Word Settings
 #define BOTH_SHIFTS_TURNS_ON_CAPS_WORD
+
+// Tri-Layer Settings
+#define TRI_LAYER_LOWER_LAYER 2
+#define TRI_LAYER_UPPER_LAYER 3
+#define TRI_LAYER_ADJUST_LAYER 4
 
 // Double-tap reset boot-loader entry
 #define RP2040_BOOTLOADER_DOUBLE_TAP_RESET              // Activates the double-tap behavior
@@ -201,27 +206,6 @@ for more options.
 #    define ENABLE_RGB_MATRIX_MULTISPLASH
 #    define ENABLE_RGB_MATRIX_SOLID_SPLASH
 #    define ENABLE_RGB_MATRIX_MULTISPLASH
-#endif
-
-// More lighting options in quantum/rgblight/rgblight.h
-#ifdef RGBLIGHT_ENABLE
-// #    define RGBLIGHT_DEFAULT_MODE RGBLIGHT_MODE_RAINBOW_SWIRL + 2
-#    define RGBLIGHT_DEFAULT_MODE RGBLIGHT_MODE_STATIC_LIGHT
-#    define RGBLIGHT_DEFAULT_HUE 10
-#    define RGBLIGHT_DEFAULT_SAT 255
-#    define RGBLIGHT_DEFAULT_VAL 255
-
-// Disabling some of these is a good way to save flash space.
-// #    define RGBLIGHT_EFFECT_ALTERNATING     // 108
-// #    define RGBLIGHT_EFFECT_RGB_TEST        // 158
-// #    define RGBLIGHT_EFFECT_RAINBOW_MOOD    // 160
-// #    define RGBLIGHT_EFFECT_STATIC_GRADIENT // 168
-// #    define RGBLIGHT_EFFECT_RAINBOW_SWIRL // 192
-// #    define RGBLIGHT_EFFECT_BREATHING       // 348
-// #    define RGBLIGHT_EFFECT_KNIGHT // 336
-// #    define RGBLIGHT_EFFECT_SNAKE           // 406
-// #    define RGBLIGHT_EFFECT_CHRISTMAS // 508
-// #    define RGBLIGHT_EFFECT_TWINKLE // 1156
 #endif
 
 // Disabled to save space

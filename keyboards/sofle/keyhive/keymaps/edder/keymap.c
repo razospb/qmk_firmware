@@ -165,14 +165,44 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
 enum combos {
     KL_BSPC,
     JK_ESC,
+
+    DH_WORD_LEFT,
+    DJ_WORD_DOWN,
+    DK_WORD_UP,
+    DL_WORD_RIGHT,
+
+    FH_LINE_START,
+    FJ_DOC_END,
+    FK_DOC_START,
+    FL_LINE_END,
 };
 
 const uint16_t PROGMEM kl_combo[] = {HM_K, HM_L, COMBO_END};
 const uint16_t PROGMEM jk_combo[] = {HM_J, HM_K, COMBO_END};
 
+const uint16_t PROGMEM dh_combo[] = {HM_D, KC_H, COMBO_END};
+const uint16_t PROGMEM dj_combo[] = {HM_D, HM_J, COMBO_END};
+const uint16_t PROGMEM dk_combo[] = {HM_D, HM_K, COMBO_END};
+const uint16_t PROGMEM dl_combo[] = {HM_D, HM_L, COMBO_END};
+
+const uint16_t PROGMEM fh_combo[] = {HM_F, KC_H, COMBO_END};
+const uint16_t PROGMEM fj_combo[] = {HM_F, HM_J, COMBO_END};
+const uint16_t PROGMEM fk_combo[] = {HM_F, HM_K, COMBO_END};
+const uint16_t PROGMEM fl_combo[] = {HM_F, HM_L, COMBO_END};
+
 combo_t key_combos[] = {
     [KL_BSPC] = COMBO(kl_combo, KC_BSPC),
     [JK_ESC] = COMBO(jk_combo, KC_ESC),
+
+    [DH_WORD_LEFT]  = COMBO(dh_combo, LALT(KC_LEFT)),
+    [DJ_WORD_DOWN]  = COMBO(dj_combo, LALT(KC_DOWN)),
+    [DK_WORD_UP]    = COMBO(dk_combo, LALT(KC_UP)),
+    [DL_WORD_RIGHT] = COMBO(dl_combo, LALT(KC_RIGHT)),
+
+    [FH_LINE_START] = COMBO(fh_combo, LGUI(KC_LEFT)),
+    [FJ_DOC_END]    = COMBO(fj_combo, LGUI(KC_DOWN)),
+    [FK_DOC_START]  = COMBO(fk_combo, LGUI(KC_UP)),
+    [FL_LINE_END]   = COMBO(fl_combo, LGUI(KC_RIGHT)),
 };
 
 // Extra keys are added for rotary encoder support in VIA
@@ -215,11 +245,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     */
 
     [_QWERTY] = LAYOUT_via(
-    KC_ESC, KC_1   , KC_2   , KC_3   , KC_4   , KC_5   ,                         KC_6    , KC_7   , KC_8   , KC_9   , KC_0   , KC_BSPC,
-    KC_TAB, KC_Q   , KC_W   , KC_E   , KC_R   , KC_T   , KC_MNXT,       MS_WHLU, KC_Y    , KC_U   , KC_I   , KC_O   , KC_P   , KC_BSLS,
+    KC_ESC , KC_1   , KC_2   , KC_3   , KC_4   , KC_5   ,                         KC_6    , KC_7   , KC_8   , KC_9   , KC_0   , KC_BSPC,
+    KC_TAB , KC_Q   , KC_W   , KC_E   , KC_R   , KC_T   , KC_MNXT,       MS_WHLU, KC_Y    , KC_U   , KC_I   , KC_O   , KC_P   , KC_BSLS,
     KC_CAPS, HM_A   , HM_S   , HM_D   , HM_F   , KC_G   , KC_MPLY,       KC_MUTE, KC_H    , HM_J   , HM_K   , HM_L   , HM_SCLN, KC_QUOT,
     KC_LGUI, KC_Z   , KC_X   , KC_C   , KC_V   , KC_B   , KC_MPRV,       MS_WHLD, KC_N    , KC_M   , KC_COMM, KC_DOT , KC_SLSH, KC_RGUI,
-                   KC_LCTL,KC_LALT , OS_LSFT, MO(_LOWER), KC_SPC ,    KC_ENT ,MO(_RAISE),OS_RSFT, KC_RALT, KC_RCTL
+                      KC_LCTL, KC_LALT, OS_LSFT, TL_LOWR, KC_SPC ,       KC_ENT , TL_UPPR , OS_RSFT, KC_RALT, KC_RCTL
     ),
 
     /* LOWER
@@ -238,10 +268,10 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     */
     [_LOWER] = LAYOUT_via(
     KC_F1  , KC_F2  , KC_F3  , KC_F4  , KC_F5  , KC_F6  ,                         KC_F7  , KC_F8  , KC_F9  , KC_F10 , KC_F11 , KC_F12 ,
-    KC_ESC, KC_EXLM, KC_AT  , KC_HASH, KC_DLR , KC_PERC, _______,       MS_WHLL, KC_CIRC, KC_AMPR, KC_ASTR, KC_MINS, KC_PLUS, KC_UNDS,
+    KC_ESC, KC_EXLM, KC_AT  , KC_HASH, KC_DLR , KC_PERC , _______,       MS_WHLL, KC_CIRC, KC_AMPR, KC_ASTR, KC_MINS, KC_PLUS, KC_UNDS,
     KC_BSPC, KC_1   , KC_2   , KC_3   , KC_4   , KC_5   , _______,       MS_BTN3, KC_6   , KC_7   , KC_8   , KC_9   , KC_0   , KC_DQT ,
-    QK_LLCK, KC_TILD, KC_EQL , KC_LPRN, KC_LBRC, KC_LCBR, _______,       MS_WHLR, KC_RCBR, KC_RBRC, KC_RPRN, KC_DOT , KC_GRV , KC_COLON,
-                    _______, _______, _______, _______, _______,           _______,MO(_ADJUST), _______, _______, _______
+    C(KC_A), KC_TILD, KC_EQL , KC_LPRN, KC_LBRC, KC_LCBR, _______,       MS_WHLR, KC_RCBR, KC_RBRC, KC_RPRN, KC_DOT , KC_GRV , KC_COLON,
+                      QK_LLCK, KC_LABK, _______, _______, _______,       _______, _______, KC_RABK, _______, _______
     ),
 
     /* RAISE
@@ -259,11 +289,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     *            `-----------------------------------'            '------''---------------------------'
     */
     [_RAISE] = LAYOUT_via(
-    _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX , XXXXXXX,                       XXXXXXX, MS_BTN1, MS_BTN2, MS_BTN4, MS_BTN5, KC_ESC,
-    _______, KC_INS , KC_HOME, KC_PGUP, LSG(KC_Z), XXXXXXX, KC_VOLU,     RM_SATU,  MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL , KC_TAB ,
-    _______, HM_DEL , HM_END , HM_PGDN, HM_BTN1 , MS_BTN2, KC_MUTE,     _______,  KC_LEFT, KC_DOWN, KC_UP  , KC_RGHT, KC_BSPC, G(KC_BSPC),
-    _______, G(KC_Z), G(KC_X), G(KC_C), G(KC_V) , XXXXXXX, KC_VOLD,    RM_SATD,  MS_WHLR, MS_WHLU, MS_WHLD, MS_WHLL, A(KC_BSPC), QK_LLCK,
-                    _______, _______, _______,MO(_ADJUST), _______,        _______, _______, _______, _______, _______
+    _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX  , XXXXXXX,                         XXXXXXX, MS_BTN1, MS_BTN2, MS_BTN4, MS_BTN5, KC_ESC,
+    _______, KC_INS , KC_HOME, KC_PGUP, LSG(KC_Z), XXXXXXX, KC_VOLU,      QK_REP ,  MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL , KC_TAB ,
+    _______, HM_DEL , HM_END , HM_PGDN, HM_BTN1  , MS_BTN2, KC_MUTE,      CM_TOGG,  KC_LEFT, KC_DOWN, KC_UP  , KC_RGHT, KC_BSPC, G(KC_BSPC),
+    _______, G(KC_Z), G(KC_X), G(KC_C), G(KC_V)  , XXXXXXX, KC_VOLD,      QK_AREP,  MS_WHLR, MS_WHLU, MS_WHLD, MS_WHLL, A(KC_BSPC), XXXXXXX,
+                      _______, _______, _______  , _______, _______,      _______, _______, _______, _______, QK_LLCK
     ),
 
     /* ADJUST
@@ -281,11 +311,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     *            `-----------------------------------'            '------''---------------------------'
     */
     [_ADJUST] = LAYOUT_via(
-      CYCLE, DM_REC1, DM_REC2, DM_PLY1, DM_PLY2, DM_RSTP,                       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, TO(_OPT),
+    CYCLE   , DM_REC1, DM_REC2, DM_PLY1, DM_PLY2, DM_RSTP,                       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, TO(_OPT),
     OLED_CYC, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, MS_BTN1, MS_BTN2, XXXXXXX,    XXXXXXX,  MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL , XXXXXXX,
-    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX,  XXXXXXX, CM_TOGG, QK_REP , QK_AREP, XXXXXXX, XXXXXXX,
-                    _______, _______, _______, _______, _______,        _______, _______, _______, _______,_______
+    XXXXXXX , XXXXXXX, XXXXXXX, XXXXXXX, MS_BTN1, MS_BTN2, XXXXXXX,    XXXXXXX,  MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL , XXXXXXX,
+    XXXXXXX , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+                    QK_LLCK, _______, _______, _______, _______,        _______, _______, _______, _______,_______
     ),
 
     /* OPT: RGB Matrix controls
@@ -294,11 +324,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
      * RGB_CYC cycles Hue -> Saturation -> Value -> Speed.
      */
     [_OPT] = LAYOUT_via(
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                       RGB_H ,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_NEXT,    RGB_VU,   RGB_S ,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_TOGG,    RGB_CYC,  RGB_V ,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_PREV,    RGB_VD,   RGB_SP,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-                          XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    TO(_QWERTY), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX
+    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                       RGB_H ,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_NEXT,    RGB_VU,   RGB_S ,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_TOGG,    RGB_CYC,  RGB_V ,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_PREV,    RGB_VD,   RGB_SP,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    TO(_QWERTY), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX
     ),
 
     [_COLEMAK] = LAYOUT_via(
@@ -307,7 +337,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_CAPS, CM_A,   CM_R,    CM_S,    CM_T,    KC_G,    KC_MPLY,     KC_MUTE, KC_M,    CM_N,    CM_E,    CM_I,    CM_O,    KC_QUOT,
     KC_LGUI, KC_Z,   KC_X,    KC_C,    KC_D,    KC_V,    KC_MPRV,     MS_WHLD, KC_K,    KC_H,    KC_COMM, KC_DOT,  KC_SLSH, KC_RGUI,
                   KC_LCTL, KC_LALT, OS_LSFT, _______,    KC_SPC ,     KC_ENT , _______, OS_RSFT, KC_RALT, KC_RCTL
-),
+    ),
 };
 
 // Custom keycode handling.
