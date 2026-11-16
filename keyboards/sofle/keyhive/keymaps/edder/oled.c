@@ -433,16 +433,16 @@ static void print_meta_value_narrow(const char *label, uint8_t value) {
 
 static void print_meta_narrow(uint8_t layer) {
     switch (layer) {
-        case _HRD:
+        case _OPT:
             print_meta_value_narrow("Hue", oled_slave_data.hue);
             break;
-        case _HRD_A:
+        case _OPT_A:
             print_meta_value_narrow("Sat", oled_slave_data.sat);
             break;
-        case _HRD_B:
+        case _OPT_B:
             print_meta_value_narrow("Val", oled_slave_data.val);
             break;
-        case _HRD_C:
+        case _OPT_C:
             print_meta_value_narrow("Spd", oled_slave_data.speed);
             break;
         default:
@@ -455,7 +455,7 @@ static void print_meta_narrow(uint8_t layer) {
 static void print_logo_narrow(void) {
 #ifdef RGB_MATRIX_ENABLE
     uint8_t layer = get_highest_layer(layer_state);
-    if (layer >= _HRD && layer <= _HRD_C) {
+    if (layer >= _OPT && layer <= _OPT_C) {
         set_slave_oled_rotation(OLED_ROTATION_270);
         print_meta_narrow(layer);
         return;
@@ -511,16 +511,16 @@ static void print_status_narrow(void) {
         case _ADJUST:
             oled_write("auxly", false);
             break;
-        case _HRD:
+        case _OPT:
             oled_write("hrd-0", false);
             break;
-        case _HRD_A:
+        case _OPT_A:
             oled_write("hrd-A", false);
             break;
-        case _HRD_B:
+        case _OPT_B:
             oled_write("hrd-B", false);
             break;
-        case _HRD_C:
+        case _OPT_C:
             oled_write("hrd-C", false);
             break;
         case _COLEMAK:
