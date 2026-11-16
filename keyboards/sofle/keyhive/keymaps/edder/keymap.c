@@ -23,15 +23,29 @@ enum custom_layers {
     _LOWER,
     _RAISE,
     _ADJUST,
-    _OPT,
-    _OPT_A,
-    _OPT_B,
-    _OPT_C
+    _OPT
 };
 
+enum rgb_control_setting {
+    RGB_SETTING_HUE,
+    RGB_SETTING_SAT,
+    RGB_SETTING_VAL,
+    RGB_SETTING_SPEED,
+    RGB_SETTING_COUNT
+};
+
+static uint8_t rgb_control_setting = RGB_SETTING_HUE;
+
 enum custom_keycodes {
-    PLACEHOLDER = SAFE_RANGE, // can always be here (4 bytes)
-    CYCLE                     // cycle through first BASE_LAYERS (62 bytes)
+    PLACEHOLDER = SAFE_RANGE,
+    CYCLE,
+    RGB_H,
+    RGB_S,
+    RGB_V,
+    RGB_SP,
+    RGB_CYC,
+    RGB_VU,
+    RGB_VD
 };
 
 // Base layer is the number of layers CYCLE selects from.
@@ -54,7 +68,8 @@ static bool oled_sync_data_equal(const oled_sync_data_t *a, const oled_sync_data
            a->hue == b->hue &&
            a->sat == b->sat &&
            a->val == b->val &&
-           a->speed == b->speed;
+           a->speed == b->speed &&
+           a->setting == b->setting;
 }
 
 void keyboard_post_init_user(void) {
@@ -73,6 +88,7 @@ void housekeeping_task_user(void) {
         .sat = 255,
         .val = 255,
         .speed = 128,
+        .setting = rgb_control_setting,
     };
 
 #    ifdef RGB_MATRIX_ENABLE
@@ -251,35 +267,16 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                     _______, _______, _______, _______, _______,        _______, _______, _______, _______,_______
     ),
 
+    /* OPT: RGB Matrix controls
+     * RGB_H / RGB_S / RGB_V / RGB_SP select the parameter.
+     * RGB_VU / RGB_VD adjust the selected parameter.
+     * RGB_CYC cycles Hue -> Saturation -> Value -> Speed.
+     */
     [_OPT] = LAYOUT_via(
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      TO(_OPT)       , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_NEXT,    RM_HUEU, TO(_OPT_A) , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_TOGG,    XXXXXXX, TO(_OPT_B) , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_PREV,    RM_HUED, TO(_OPT_C), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-                          XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    TO(_QWERTY), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX
-    ),
-
-    [_OPT_A] = LAYOUT_via(
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      TO(_OPT)       , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_NEXT,    RM_SATU, TO(_OPT_A) , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_TOGG,    XXXXXXX, TO(_OPT_B) , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_PREV,    RM_SATD, TO(_OPT_C), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-                          XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    TO(_QWERTY), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX
-    ),
-
-    [_OPT_B] = LAYOUT_via(
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      TO(_OPT)       , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_NEXT,    RM_VALU, TO(_OPT_A) , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_TOGG,    XXXXXXX, TO(_OPT_B) , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_PREV,    RM_VALD, TO(_OPT_C), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-                          XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    TO(_QWERTY), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX
-    ),
-
-    [_OPT_C] = LAYOUT_via(
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      TO(_OPT)       , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_NEXT,    RM_SPDU, TO(_OPT_A) , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_TOGG,    XXXXXXX, TO(_OPT_B) , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_PREV,    RM_SPDD, TO(_OPT_C), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                       RGB_H ,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_NEXT,    RGB_VU,   RGB_S ,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_TOGG,    RGB_CYC,  RGB_V ,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_PREV,    RGB_VD,   RGB_SP,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
                           XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    TO(_QWERTY), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX
     ),
 
@@ -311,6 +308,48 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 #endif
 
     switch (keycode) {
+        case RGB_H:
+            if (record->event.pressed) rgb_control_setting = RGB_SETTING_HUE;
+            return false;
+        case RGB_S:
+            if (record->event.pressed) rgb_control_setting = RGB_SETTING_SAT;
+            return false;
+        case RGB_V:
+            if (record->event.pressed) rgb_control_setting = RGB_SETTING_VAL;
+            return false;
+        case RGB_SP:
+            if (record->event.pressed) rgb_control_setting = RGB_SETTING_SPEED;
+            return false;
+        case RGB_CYC:
+            if (record->event.pressed) {
+                rgb_control_setting =
+                    (rgb_control_setting + 1) % RGB_SETTING_COUNT;
+            }
+            return false;
+        case RGB_VU:
+            if (record->event.pressed) {
+#ifdef RGB_MATRIX_ENABLE
+                switch (rgb_control_setting) {
+                    case RGB_SETTING_HUE: rgb_matrix_increase_hue(); break;
+                    case RGB_SETTING_SAT: rgb_matrix_increase_sat(); break;
+                    case RGB_SETTING_VAL: rgb_matrix_increase_val(); break;
+                    case RGB_SETTING_SPEED: rgb_matrix_increase_speed(); break;
+                }
+#endif
+            }
+            return false;
+        case RGB_VD:
+            if (record->event.pressed) {
+#ifdef RGB_MATRIX_ENABLE
+                switch (rgb_control_setting) {
+                    case RGB_SETTING_HUE: rgb_matrix_decrease_hue(); break;
+                    case RGB_SETTING_SAT: rgb_matrix_decrease_sat(); break;
+                    case RGB_SETTING_VAL: rgb_matrix_decrease_val(); break;
+                    case RGB_SETTING_SPEED: rgb_matrix_decrease_speed(); break;
+                }
+#endif
+            }
+            return false;
         case CYCLE:
             if (get_highest_layer(default_layer_state) == _QWERTY) {
                 set_single_persistent_default_layer(_COLEMAK);

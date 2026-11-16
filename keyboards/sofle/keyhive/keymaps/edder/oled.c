@@ -28,6 +28,7 @@ typedef struct {
     uint8_t sat;
     uint8_t val;
     uint8_t speed;
+    uint8_t setting;
 } oled_sync_data_t;
 
 // The slave OLED renders these values. The master sends updates only when
@@ -38,6 +39,7 @@ static oled_sync_data_t oled_slave_data = {
     .sat = 255,
     .val = 255,
     .speed = 128,
+    .setting = RGB_SETTING_HUE,
 };
 
 // Max = "Small steps carry us! Through quiet nights toward brighter days one word at a time!!"
@@ -431,39 +433,66 @@ static void print_meta_value_narrow(const char *label, uint8_t value) {
     }
 }
 
-static void print_meta_narrow(uint8_t layer) {
-    switch (layer) {
-        case _OPT:
+static void print_rgb_control_screen(void) {
+    switch (oled_slave_data.setting) {
+        case RGB_SETTING_HUE:
             print_meta_value_narrow("Hue", oled_slave_data.hue);
             break;
-        case _OPT_A:
+        case RGB_SETTING_SAT:
             print_meta_value_narrow("Sat", oled_slave_data.sat);
             break;
-        case _OPT_B:
+        case RGB_SETTING_VAL:
             print_meta_value_narrow("Val", oled_slave_data.val);
             break;
-        case _OPT_C:
+        case RGB_SETTING_SPEED:
             print_meta_value_narrow("Spd", oled_slave_data.speed);
             break;
         default:
+            print_meta_value_narrow("Hue", oled_slave_data.hue);
+            break;
+    }
+}
+
+#endif
+
+// Slave OLED screen selection and rendering are kept separate so new
+// screens can be added without changing the existing screen implementations.
+typedef enum {
+    OLED_SCREEN_LYRICS,
+    OLED_SCREEN_RGB_CONTROL,
+} oled_screen_t;
+
+static oled_screen_t oled_select_slave_screen(void) {
+#ifdef RGB_MATRIX_ENABLE
+    if (get_highest_layer(layer_state) == _OPT) {
+        return OLED_SCREEN_RGB_CONTROL;
+    }
+#endif
+    return OLED_SCREEN_LYRICS;
+}
+
+static void oled_render_slave_screen(oled_screen_t screen) {
+    switch (screen) {
+        case OLED_SCREEN_RGB_CONTROL:
+#ifdef RGB_MATRIX_ENABLE
+            set_slave_oled_rotation(OLED_ROTATION_270);
+            print_rgb_control_screen();
+#else
+            set_slave_oled_rotation(OLED_ROTATION_180);
+            print_lyric_narrow();
+#endif
+            break;
+
+        case OLED_SCREEN_LYRICS:
+        default:
+            set_slave_oled_rotation(OLED_ROTATION_180);
             print_lyric_narrow();
             break;
     }
 }
-#endif
 
 static void print_logo_narrow(void) {
-#ifdef RGB_MATRIX_ENABLE
-    uint8_t layer = get_highest_layer(layer_state);
-    if (layer >= _OPT && layer <= _OPT_C) {
-        set_slave_oled_rotation(OLED_ROTATION_270);
-        print_meta_narrow(layer);
-        return;
-    }
-
-    set_slave_oled_rotation(OLED_ROTATION_180);
-#endif
-    print_lyric_narrow();
+    oled_render_slave_screen(oled_select_slave_screen());
 }
 
 static void print_status_narrow(void) {
@@ -512,16 +541,7 @@ static void print_status_narrow(void) {
             oled_write("auxly", false);
             break;
         case _OPT:
-            oled_write("hrd-0", false);
-            break;
-        case _OPT_A:
-            oled_write("hrd-A", false);
-            break;
-        case _OPT_B:
-            oled_write("hrd-B", false);
-            break;
-        case _OPT_C:
-            oled_write("hrd-C", false);
+            oled_write("rgbct", false);
             break;
         case _COLEMAK:
             oled_write("clmak", false);
