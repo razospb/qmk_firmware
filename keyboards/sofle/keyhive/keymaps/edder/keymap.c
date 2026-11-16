@@ -46,7 +46,8 @@ enum custom_keycodes {
     RGB_SP,
     RGB_CYC,
     RGB_VU,
-    RGB_VD
+    RGB_VD,
+    OLED_CYC
 };
 
 // Base layer is the number of layers CYCLE selects from.
@@ -70,7 +71,8 @@ static bool oled_sync_data_equal(const oled_sync_data_t *a, const oled_sync_data
            a->sat == b->sat &&
            a->val == b->val &&
            a->speed == b->speed &&
-           a->setting == b->setting;
+           a->setting == b->setting &&
+           a->graphic_index == b->graphic_index;
 }
 
 void keyboard_post_init_user(void) {
@@ -90,6 +92,7 @@ void housekeeping_task_user(void) {
         .val = 255,
         .speed = 128,
         .setting = rgb_control_setting,
+        .graphic_index = oled_graphic_get_index(),
     };
 
 #    ifdef RGB_MATRIX_ENABLE
@@ -216,7 +219,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_TAB, KC_Q   , KC_W   , KC_E   , KC_R   , KC_T   , KC_MNXT,       MS_WHLU, KC_Y    , KC_U   , KC_I   , KC_O   , KC_P   , KC_BSLS,
     KC_CAPS, HM_A   , HM_S   , HM_D   , HM_F   , KC_G   , KC_MPLY,       KC_MUTE, KC_H    , HM_J   , HM_K   , HM_L   , HM_SCLN, KC_QUOT,
     KC_LGUI, KC_Z   , KC_X   , KC_C   , KC_V   , KC_B   , KC_MPRV,       MS_WHLD, KC_N    , KC_M   , KC_COMM, KC_DOT , KC_SLSH, KC_RGUI,
-                   KC_LCTL,KC_LALT , OS_LSFT, TT(_LOWER), KC_SPC ,    KC_ENT ,TT(_RAISE),OS_RSFT, KC_RALT, KC_RCTL
+                   KC_LCTL,KC_LALT , OS_LSFT, MO(_LOWER), KC_SPC ,    KC_ENT ,MO(_RAISE),OS_RSFT, KC_RALT, KC_RCTL
     ),
 
     /* LOWER
@@ -279,7 +282,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     */
     [_ADJUST] = LAYOUT_via(
       CYCLE, DM_REC1, DM_REC2, DM_PLY1, DM_PLY2, DM_RSTP,                       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, TO(_OPT),
-    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+    OLED_CYC, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, MS_BTN1, MS_BTN2, XXXXXXX,    XXXXXXX,  MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL , XXXXXXX,
     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX,  XXXXXXX, CM_TOGG, QK_REP , QK_AREP, XXXXXXX, XXXXXXX,
                     _______, _______, _______, _______, _______,        _______, _______, _______, _______,_______
@@ -368,6 +371,14 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 #endif
             }
             return false;
+#ifdef OLED_ENABLE
+        case OLED_CYC:
+            if (record->event.pressed && is_keyboard_master()) {
+                oled_graphic_advance();
+                oled_sync_pending = true;
+            }
+            return false;
+#endif
         case CYCLE:
             if (get_highest_layer(default_layer_state) == _QWERTY) {
                 set_single_persistent_default_layer(_COLEMAK);
