@@ -28,3 +28,6 @@
 [submodule "keyboards/sofle_coosis"]
 	path = keyboards/sofle_coosis
 	url = git@github.com:Coosis/sofle_rgb_firmware.git
+[submodule "modules/getreuer"]
+	path = modules/getreuer
+	url = https://github.com/getreuer/qmk-modules.git

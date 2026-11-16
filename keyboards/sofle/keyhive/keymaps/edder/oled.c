@@ -327,6 +327,10 @@ static void print_matrix(void) {
 
 #ifdef RGB_MATRIX_ENABLE
 #    include "rgb_matrix.h"
+#ifdef COMMUNITY_MODULE_PALETTEFX_ENABLE
+#    include "palettefx.h"
+#endif
+
 #endif
 
 #ifdef RGB_MATRIX_ENABLE
@@ -343,31 +347,31 @@ static const char *get_rgb_matrix_effect_name(void) {
         case RGB_MATRIX_ALPHAS_MODS: return "alpha\n     ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_GRADIENT_UP_DOWN
-        case RGB_MATRIX_GRADIENT_UP_DOWN: return "gr-ud";
+        case RGB_MATRIX_GRADIENT_UP_DOWN: return "gr-ud\n     ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_GRADIENT_LEFT_RIGHT
-        case RGB_MATRIX_GRADIENT_LEFT_RIGHT: return "gr-lr";
+        case RGB_MATRIX_GRADIENT_LEFT_RIGHT: return "gr-lr\n     ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_BREATHING
-        case RGB_MATRIX_BREATHING: return "brthg";
+        case RGB_MATRIX_BREATHING: return "brthg\n     ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_BAND_SAT
-        case RGB_MATRIX_BAND_SAT: return "bnd-s";
+        case RGB_MATRIX_BAND_SAT: return "bnd-s\n     ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_BAND_VAL
-        case RGB_MATRIX_BAND_VAL: return "bnd-v";
+        case RGB_MATRIX_BAND_VAL: return "bnd-v\n     ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_BAND_PINWHEEL_SAT
-        case RGB_MATRIX_BAND_PINWHEEL_SAT: return "pwh-s";
+        case RGB_MATRIX_BAND_PINWHEEL_SAT: return "pwh-s\n     ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_BAND_PINWHEEL_VAL
-        case RGB_MATRIX_BAND_PINWHEEL_VAL: return "pwh-v";
+        case RGB_MATRIX_BAND_PINWHEEL_VAL: return "pwh-v\n     ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_BAND_SPIRAL_SAT
-        case RGB_MATRIX_BAND_SPIRAL_SAT: return "spr-s";
+        case RGB_MATRIX_BAND_SPIRAL_SAT: return "spr-s\n     ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_BAND_SPIRAL_VAL
-        case RGB_MATRIX_BAND_SPIRAL_VAL: return "spr-v";
+        case RGB_MATRIX_BAND_SPIRAL_VAL: return "spr-v\n     ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_CYCLE_ALL
         case RGB_MATRIX_CYCLE_ALL: return "cy-al";
@@ -487,10 +491,47 @@ static const char *get_rgb_matrix_effect_name(void) {
         case RGB_MATRIX_RIVERFLOW: return "river";
 #endif
 
+#ifdef COMMUNITY_MODULE_PALETTEFX_ENABLE
+        case RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_GRADIENT: return "fx-gr";
+        case RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_FLOW:     return "fx-fl";
+        case RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_RIPPLE:   return "fx-rp";
+        case RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_SPARKLE:  return "fx-sp";
+        case RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_VORTEX:   return "fx-vt";
+        case RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_REACTIVE: return "fx-fl";
+#endif
+
         default:
             return "unkwn";
     }
 }
+
+// #ifdef COMMUNITY_MODULE_PALETTEFX_ENABLE
+// static const char *get_palettefx_palette_name(void) {
+//     // PaletteFx uses RGB Matrix hue as a palette selector.
+//     uint8_t palette = (rgb_matrix_get_hue() / RGB_MATRIX_HUE_STEP) %
+//                       palettefx_num_palettes();
+//
+//     switch (palette) {
+//         case PALETTEFX_AFTERBURN:  return "aftrb";
+//         case PALETTEFX_AMBER:      return "amber";
+//         case PALETTEFX_BADWOLF:    return "badwf";
+//         case PALETTEFX_CARNIVAL:   return "carnv";
+//         case PALETTEFX_CLASSIC:    return "class";
+//         case PALETTEFX_DRACULA:    return "drac";
+//         case PALETTEFX_GROOVY:     return "groov";
+//         case PALETTEFX_NOTPINK:    return "notpn";
+//         case PALETTEFX_PHOSPHOR:   return "phos";
+//         case PALETTEFX_POLARIZED:  return "polar";
+//         case PALETTEFX_ROSEGOLD:   return "rosgd";
+//         case PALETTEFX_SPORT:     return "sport";
+//         case PALETTEFX_SYNTHWAVE:  return "synth";
+//         case PALETTEFX_THERMAL:    return "therm";
+//         case PALETTEFX_VIRIDIS:    return "virid";
+//         case PALETTEFX_WATERMELON: return "wtrml";
+//         default:                  return "unkwn";
+//     }
+// }
+// #endif
 
 #endif
 
@@ -681,6 +722,16 @@ static void print_status_narrow(void) {
 
     oled_set_cursor(0, 10);
     oled_write(get_rgb_matrix_effect_name(), false);
+
+// #ifdef COMMUNITY_MODULE_PALETTEFX_ENABLE
+//     uint8_t mode = rgb_matrix_get_mode();
+//     if (mode >= RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_GRADIENT &&
+//         mode <= RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_REACTIVE) {
+//         oled_set_cursor(0, 11);
+//         oled_write("PL:  ", false);
+//         oled_write(get_palettefx_palette_name(), false);
+//     }
+// #endif
 #endif
 
     print_matrix();
