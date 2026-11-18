@@ -65,6 +65,10 @@ static bool oled_sync_pending = false;
 static bool oled_sync_initialized = false;
 static oled_sync_data_t oled_last_sent_data;
 
+// Track held physical matrix positions so overlapping presses on one half
+// keep that paw down until the final key on that half is released.
+static uint16_t bongocat_pressed_rows[MATRIX_ROWS];
+
 static bool oled_sync_data_equal(const oled_sync_data_t *a, const oled_sync_data_t *b) {
     return a->lyric_index == b->lyric_index &&
            a->hue == b->hue &&
@@ -72,12 +76,35 @@ static bool oled_sync_data_equal(const oled_sync_data_t *a, const oled_sync_data
            a->val == b->val &&
            a->speed == b->speed &&
            a->setting == b->setting &&
-           a->graphic_index == b->graphic_index;
+           a->graphic_index == b->graphic_index &&
+           a->bongo_left_down == b->bongo_left_down &&
+           a->bongo_right_down == b->bongo_right_down;
 }
 
 void keyboard_post_init_user(void) {
     transaction_register_rpc(USER_SYNC_LYRIC_INDEX, oled_sync_slave_handler);
     oled_sync_pending = true;
+}
+
+static bool bongocat_half_pressed(uint8_t first_row, uint8_t end_row) {
+    for (uint8_t row = first_row; row < end_row; row++) {
+        if (bongocat_pressed_rows[row] != 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+#define BONGOCAT_IGNORE_LEFT_ROW 4
+#define BONGOCAT_IGNORE_LEFT_COL 3
+#define BONGOCAT_IGNORE_RIGHT_ROW 9
+#define BONGOCAT_IGNORE_RIGHT_COL 3
+
+static bool bongocat_key_ignored(uint8_t row, uint8_t col) {
+    return (row == BONGOCAT_IGNORE_LEFT_ROW &&
+            col == BONGOCAT_IGNORE_LEFT_COL) ||
+           (row == BONGOCAT_IGNORE_RIGHT_ROW &&
+            col == BONGOCAT_IGNORE_RIGHT_COL);
 }
 
 void housekeeping_task_user(void) {
@@ -93,6 +120,10 @@ void housekeeping_task_user(void) {
         .speed = 128,
         .setting = rgb_control_setting,
         .graphic_index = oled_graphic_get_index(),
+        // Mirror physical halves to the cat's opposite-side paws.
+        // Left keyboard (QWERT side) drives the cat's right paw.
+        .bongo_left_down = bongocat_half_pressed(MATRIX_ROWS_PER_HAND, MATRIX_ROWS),
+        .bongo_right_down = bongocat_half_pressed(0, MATRIX_ROWS_PER_HAND),
     };
 
 #    ifdef RGB_MATRIX_ENABLE
@@ -289,10 +320,10 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     *            `-----------------------------------'            '------''---------------------------'
     */
     [_RAISE] = LAYOUT_via(
-    _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX  , XXXXXXX,                         XXXXXXX, MS_BTN1, MS_BTN2, MS_BTN4, MS_BTN5, KC_ESC,
+    _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX  , XXXXXXX,                         XXXXXXX, MS_BTN1, MS_BTN2, MS_BTN4, MS_BTN5, XXXXXXX,
     _______, KC_INS , KC_HOME, KC_PGUP, LSG(KC_Z), XXXXXXX, KC_VOLU,      QK_REP ,  MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL , KC_TAB ,
-    _______, HM_DEL , HM_END , HM_PGDN, HM_BTN1  , MS_BTN2, KC_MUTE,      CM_TOGG,  KC_LEFT, KC_DOWN, KC_UP  , KC_RGHT, KC_BSPC, G(KC_BSPC),
-    _______, G(KC_Z), G(KC_X), G(KC_C), G(KC_V)  , XXXXXXX, KC_VOLD,      QK_AREP,  MS_WHLR, MS_WHLU, MS_WHLD, MS_WHLL, A(KC_BSPC), XXXXXXX,
+    _______, HM_DEL , HM_END , HM_PGDN, HM_BTN1  , MS_BTN2, KC_MUTE,      CM_TOGG,  KC_LEFT, KC_DOWN, KC_UP  , KC_RGHT, KC_BSPC, KC_ESC,
+    _______, G(KC_Z), G(KC_X), G(KC_C), G(KC_V)  , XXXXXXX, KC_VOLD,      QK_AREP,  MS_WHLR, MS_WHLU, MS_WHLD, MS_WHLL, A(KC_BSPC), G(KC_BSPC),
                       _______, _______, _______  , _______, _______,      _______, _______, _______, _______, QK_LLCK
     ),
 
@@ -341,8 +372,35 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 };
 
 // Custom keycode handling.
+// Observe the physical key event before QMK resolves mod-tap tap/hold behavior.
+bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
+#ifdef OLED_ENABLE
+    if (is_keyboard_master()) {
+        const uint8_t row = record->event.key.row;
+        const uint8_t col = record->event.key.col;
+
+        if (row < MATRIX_ROWS &&
+            col < MATRIX_COLS &&
+            !bongocat_key_ignored(row, col)) {
+
+            const uint16_t mask = (uint16_t)1U << col;
+
+            if (record->event.pressed) {
+                bongocat_pressed_rows[row] |= mask;
+            } else {
+                bongocat_pressed_rows[row] &= (uint16_t)~mask;
+            }
+
+            oled_sync_pending = true;
+        }
+    }
+#endif
+    return true;
+}
+
+// Custom keycode handling.
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
-    // handling this once instead of in each keycode uses less program memory.
+    // Handle custom-keycode releases after updating the held-key state.
     if ((keycode >= SAFE_RANGE) && !(record->event.pressed)) {
         return false;
     }

@@ -20,6 +20,9 @@
 #define LYRIC_COLS 21
 #define LYRIC_ROWS 4
 
+// Bongo Cat frame bitmaps are kept in a separate header.
+#include "bongocat_frames.h"
+
 
 // Small split-RPC payload shared by the master and slave OLEDs.
 typedef struct {
@@ -30,6 +33,8 @@ typedef struct {
     uint8_t speed;
     uint8_t setting;
     uint8_t graphic_index;
+    uint8_t bongo_left_down;
+    uint8_t bongo_right_down;
 } oled_sync_data_t;
 
 // The slave OLED renders these values. The master sends updates only when
@@ -42,6 +47,8 @@ static oled_sync_data_t oled_slave_data = {
     .speed = 128,
     .setting = RGB_SETTING_HUE,
     .graphic_index = 0,
+    .bongo_left_down = 0,
+    .bongo_right_down = 0,
 };
 
 // Max = "Small steps carry us! Through quiet nights toward brighter days one word at a time!!"
@@ -178,9 +185,67 @@ typedef struct {
     const uint8_t *bitmap;
 } oled_graphic_t;
 
+#define OLED_GRAPHIC_BONGOCAT 3
+
+// The OLED framebuffer is 128x32: four pages, 128 bytes per page.
+// Each paw occupies one 64x32 half (8 bytes per page).
+#define BONGOCAT_PAGE_COUNT 4
+#define BONGOCAT_PAGE_BYTES 128
+#define BONGOCAT_HALF_BYTES 64
+
+static uint8_t bongocat_framebuffer[512];
+static bool bongocat_framebuffer_initialized = false;
+static bool bongocat_last_left_down = false;
+static bool bongocat_last_right_down = false;
+static bool bongocat_frame_dirty = true;
+
+static void bongocat_copy_half(const uint8_t *frame, bool right_half) {
+    const uint8_t half_offset = right_half ? BONGOCAT_HALF_BYTES : 0;
+
+    for (uint8_t page = 0; page < BONGOCAT_PAGE_COUNT; page++) {
+        const uint16_t offset = (uint16_t)page * BONGOCAT_PAGE_BYTES + half_offset;
+        for (uint8_t i = 0; i < BONGOCAT_HALF_BYTES; i++) {
+            bongocat_framebuffer[offset + i] = pgm_read_byte(&frame[offset + i]);
+        }
+    }
+}
+
+static void render_bongocat_narrow(void) {
+    if (!bongocat_framebuffer_initialized) {
+        // Start from the all-paws-up frame whenever this screen is entered.
+        for (uint16_t i = 0; i < sizeof(bongocat_framebuffer); i++) {
+            bongocat_framebuffer[i] = pgm_read_byte(&bongocat_paws_up[i]);
+        }
+        bongocat_last_left_down = false;
+        bongocat_last_right_down = false;
+        bongocat_framebuffer_initialized = true;
+        bongocat_frame_dirty = true;
+    }
+
+    if ((bool)oled_slave_data.bongo_left_down != bongocat_last_left_down) {
+        bongocat_copy_half(oled_slave_data.bongo_left_down ? bongocat_paws_down : bongocat_paws_up, false);
+        bongocat_last_left_down = oled_slave_data.bongo_left_down;
+        bongocat_frame_dirty = true;
+    }
+
+    if ((bool)oled_slave_data.bongo_right_down != bongocat_last_right_down) {
+        bongocat_copy_half(oled_slave_data.bongo_right_down ? bongocat_paws_down : bongocat_paws_up, true);
+        bongocat_last_right_down = oled_slave_data.bongo_right_down;
+        bongocat_frame_dirty = true;
+    }
+
+    // Compose only the changed half in RAM; QMK's OLED driver handles the
+    // framebuffer transfer. No redraw is requested while the state is stable.
+    if (bongocat_frame_dirty) {
+        oled_write_raw((const char *)bongocat_framebuffer, sizeof(bongocat_framebuffer));
+        bongocat_frame_dirty = false;
+    }
+}
+
 static const oled_graphic_t oled_graphics[] PROGMEM = {
     {signature},
     {karera},
+    {bongocat_paws_up},
 };
 
 #define OLED_GRAPHIC_COUNT (1 + (sizeof(oled_graphics) / sizeof(oled_graphics[0])))
@@ -196,13 +261,22 @@ uint8_t oled_graphic_get_index(void) {
 }
 
 static void oled_graphic_set_index(uint8_t index) {
-    if (index < OLED_GRAPHIC_COUNT) {
+    if (index < OLED_GRAPHIC_COUNT && index != oled_graphic_index) {
         oled_graphic_index = index;
+        if (index == OLED_GRAPHIC_BONGOCAT) {
+            bongocat_framebuffer_initialized = false;
+            bongocat_frame_dirty = true;
+        }
     }
 }
 
 static void print_graphic_narrow(void) {
     // The graphics registry starts at index 1; index 0 is lyrics.
+    if (oled_slave_data.graphic_index == OLED_GRAPHIC_BONGOCAT) {
+        render_bongocat_narrow();
+        return;
+    }
+
     uint8_t slot = oled_slave_data.graphic_index - 1;
     const uint8_t *bitmap = (const uint8_t *)pgm_read_ptr(&oled_graphics[slot]);
     oled_clear();
@@ -633,6 +707,18 @@ static oled_screen_t oled_select_slave_screen(void) {
 }
 
 static void oled_render_slave_screen(oled_screen_t screen) {
+    static bool previous_screen_valid = false;
+    static oled_screen_t previous_screen;
+
+    if (!previous_screen_valid || screen != previous_screen) {
+        if (screen == OLED_SCREEN_GRAPHIC && oled_slave_data.graphic_index == OLED_GRAPHIC_BONGOCAT) {
+            bongocat_framebuffer_initialized = false;
+            bongocat_frame_dirty = true;
+        }
+        previous_screen = screen;
+        previous_screen_valid = true;
+    }
+
     switch (screen) {
         case OLED_SCREEN_RGB_CONTROL:
 #ifdef RGB_MATRIX_ENABLE
