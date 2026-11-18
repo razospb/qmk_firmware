@@ -47,7 +47,10 @@ enum custom_keycodes {
     RGB_CYC,
     RGB_VU,
     RGB_VD,
-    OLED_CYC
+    OLED_CYC,
+    LYR_LW,
+    LYR_UP,
+    LYR_LL
 };
 
 // Base layer is the number of layers CYCLE selects from.
@@ -280,7 +283,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_TAB , KC_Q   , KC_W   , KC_E   , KC_R   , KC_T   , KC_MNXT,       MS_WHLU, KC_Y    , KC_U   , KC_I   , KC_O   , KC_P   , KC_BSLS,
     KC_CAPS, HM_A   , HM_S   , HM_D   , HM_F   , KC_G   , KC_MPLY,       KC_MUTE, KC_H    , HM_J   , HM_K   , HM_L   , HM_SCLN, KC_QUOT,
     KC_LGUI, KC_Z   , KC_X   , KC_C   , KC_V   , KC_B   , KC_MPRV,       MS_WHLD, KC_N    , KC_M   , KC_COMM, KC_DOT , KC_SLSH, KC_RGUI,
-                      KC_LCTL, KC_LALT, OS_LSFT, TL_LOWR, KC_SPC ,       KC_ENT , TL_UPPR , OS_RSFT, KC_RALT, KC_RCTL
+                      KC_LCTL, KC_LALT, OS_LSFT, LYR_LW , KC_SPC ,       KC_ENT , LYR_UP , OS_RSFT, KC_RALT, KC_RCTL
     ),
 
     /* LOWER
@@ -302,7 +305,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_ESC, KC_EXLM, KC_AT  , KC_HASH, KC_DLR , KC_PERC , _______,       MS_WHLL, KC_CIRC, KC_AMPR, KC_ASTR, KC_MINS, KC_PLUS, KC_UNDS,
     KC_BSPC, KC_1   , KC_2   , KC_3   , KC_4   , KC_5   , _______,       MS_BTN3, KC_6   , KC_7   , KC_8   , KC_9   , KC_0   , KC_DQT ,
     C(KC_A), KC_TILD, KC_EQL , KC_LPRN, KC_LBRC, KC_LCBR, _______,       MS_WHLR, KC_RCBR, KC_RBRC, KC_RPRN, KC_DOT , KC_GRV , KC_COLON,
-                      QK_LLCK, KC_LABK, _______, _______, _______,       _______, _______, KC_RABK, _______, _______
+                      LYR_LL, KC_LABK, _______, _______, _______,       _______, _______, _______, KC_RABK, _______
     ),
 
     /* RAISE
@@ -324,7 +327,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     _______, KC_INS , KC_HOME, KC_PGUP, LSG(KC_Z), XXXXXXX, KC_VOLU,      QK_REP ,  MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL , KC_TAB ,
     _______, HM_DEL , HM_END , HM_PGDN, HM_BTN1  , MS_BTN2, KC_MUTE,      CM_TOGG,  KC_LEFT, KC_DOWN, KC_UP  , KC_RGHT, KC_BSPC, KC_ESC,
     _______, G(KC_Z), G(KC_X), G(KC_C), G(KC_V)  , XXXXXXX, KC_VOLD,      QK_AREP,  MS_WHLR, MS_WHLU, MS_WHLD, MS_WHLL, A(KC_BSPC), G(KC_BSPC),
-                      _______, _______, _______  , _______, _______,      _______, _______, _______, _______, QK_LLCK
+                      _______, _______, _______  , _______, _______,      _______, _______, _______, _______, LYR_LL
     ),
 
     /* ADJUST
@@ -346,7 +349,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     OLED_CYC, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
     XXXXXXX , XXXXXXX, XXXXXXX, XXXXXXX, MS_BTN1, MS_BTN2, XXXXXXX,    XXXXXXX,  MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL , XXXXXXX,
     XXXXXXX , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-                    QK_LLCK, _______, _______, _______, _______,        _______, _______, _______, _______,_______
+                    LYR_LL, _______, _______, _______, _______,        _______, _______, _______, _______,_______
     ),
 
     /* OPT: RGB Matrix controls
@@ -370,6 +373,15 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                   KC_LCTL, KC_LALT, OS_LSFT, _______,    KC_SPC ,     KC_ENT , _______, OS_RSFT, KC_RALT, KC_RCTL
     ),
 };
+
+// Handler for layer locking using QMK's tri-mode enable
+static void update_adjust_layer(void) {
+    if (layer_state_is(_LOWER) && layer_state_is(_RAISE)) {
+        layer_on(_ADJUST);
+    } else if (!is_layer_locked(_ADJUST)) {
+        layer_off(_ADJUST);
+    }
+}
 
 // Custom keycode handling.
 // Observe the physical key event before QMK resolves mod-tap tap/hold behavior.
@@ -400,6 +412,41 @@ bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
 
 // Custom keycode handling.
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+
+    switch (keycode) {
+        case LYR_LW:
+            if (record->event.pressed) {
+                layer_on(_LOWER);
+            } else if (!is_layer_locked(_LOWER)) {
+                layer_off(_LOWER);
+            }
+
+            update_adjust_layer();
+            return false;
+
+        case LYR_UP:
+            if (record->event.pressed) {
+                layer_on(_RAISE);
+            } else if (!is_layer_locked(_RAISE)) {
+                layer_off(_RAISE);
+            }
+
+            update_adjust_layer();
+            return false;
+
+        case LYR_LL:
+            if (record->event.pressed) {
+                uint8_t active_layer = get_highest_layer(layer_state);
+
+                if (active_layer == _ADJUST ||
+                    active_layer == _RAISE ||
+                    active_layer == _LOWER) {
+                    layer_lock_invert(active_layer);
+                }
+            }
+            return false;
+    }
+
     // Handle custom-keycode releases after updating the held-key state.
     if ((keycode >= SAFE_RANGE) && !(record->event.pressed)) {
         return false;
@@ -418,47 +465,58 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
     switch (keycode) {
         case RGB_H:
-            if (record->event.pressed) rgb_control_setting = RGB_SETTING_HUE;
+            if (record->event.pressed)
+                rgb_control_setting = RGB_SETTING_HUE;
             return false;
+
         case RGB_S:
-            if (record->event.pressed) rgb_control_setting = RGB_SETTING_SAT;
+            if (record->event.pressed)
+                rgb_control_setting = RGB_SETTING_SAT;
             return false;
+
         case RGB_V:
-            if (record->event.pressed) rgb_control_setting = RGB_SETTING_VAL;
+            if (record->event.pressed)
+                rgb_control_setting = RGB_SETTING_VAL;
             return false;
+
         case RGB_SP:
-            if (record->event.pressed) rgb_control_setting = RGB_SETTING_SPEED;
+            if (record->event.pressed)
+                rgb_control_setting = RGB_SETTING_SPEED;
             return false;
+
         case RGB_CYC:
             if (record->event.pressed) {
                 rgb_control_setting =
                     (rgb_control_setting + 1) % RGB_SETTING_COUNT;
             }
             return false;
+
         case RGB_VU:
             if (record->event.pressed) {
 #ifdef RGB_MATRIX_ENABLE
                 switch (rgb_control_setting) {
-                    case RGB_SETTING_HUE: rgb_matrix_increase_hue(); break;
-                    case RGB_SETTING_SAT: rgb_matrix_increase_sat(); break;
-                    case RGB_SETTING_VAL: rgb_matrix_increase_val(); break;
+                    case RGB_SETTING_HUE:   rgb_matrix_increase_hue(); break;
+                    case RGB_SETTING_SAT:   rgb_matrix_increase_sat(); break;
+                    case RGB_SETTING_VAL:   rgb_matrix_increase_val(); break;
                     case RGB_SETTING_SPEED: rgb_matrix_increase_speed(); break;
                 }
 #endif
             }
             return false;
+
         case RGB_VD:
             if (record->event.pressed) {
 #ifdef RGB_MATRIX_ENABLE
                 switch (rgb_control_setting) {
-                    case RGB_SETTING_HUE: rgb_matrix_decrease_hue(); break;
-                    case RGB_SETTING_SAT: rgb_matrix_decrease_sat(); break;
-                    case RGB_SETTING_VAL: rgb_matrix_decrease_val(); break;
+                    case RGB_SETTING_HUE:   rgb_matrix_decrease_hue(); break;
+                    case RGB_SETTING_SAT:   rgb_matrix_decrease_sat(); break;
+                    case RGB_SETTING_VAL:   rgb_matrix_decrease_val(); break;
                     case RGB_SETTING_SPEED: rgb_matrix_decrease_speed(); break;
                 }
 #endif
             }
             return false;
+
 #ifdef OLED_ENABLE
         case OLED_CYC:
             if (record->event.pressed && is_keyboard_master()) {
@@ -467,15 +525,17 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             }
             return false;
 #endif
+
         case CYCLE:
-            if (get_highest_layer(default_layer_state) == _QWERTY) {
-                set_single_persistent_default_layer(_COLEMAK);
-            } else {
-                set_single_persistent_default_layer(_QWERTY);
+            if (record->event.pressed) {
+                if (get_highest_layer(default_layer_state) == _QWERTY) {
+                    set_single_persistent_default_layer(_COLEMAK);
+                } else {
+                    set_single_persistent_default_layer(_QWERTY);
+                }
             }
-            break;
+            return false;
     }
 
-    // this uses less memory than returning in each case.
     return keycode < SAFE_RANGE;
-};
+}
