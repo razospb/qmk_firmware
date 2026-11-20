@@ -209,6 +209,16 @@ enum combos {
     FJ_DOC_END,
     FK_DOC_START,
     FL_LINE_END,
+
+    IO_ALT_BSPC,
+    COMMA_DOT_GUI_BSPC,
+    WE_TAB,
+    AS_CTL_A,
+
+    UI_SELECT_WORD_LEFT,
+    M_COMMA_SELECT_WORD_RIGHT,
+    YU_SELECT_LINE_LEFT,
+    NM_SELECT_LINE_RIGHT,
 };
 
 const uint16_t PROGMEM kl_combo[] = {HM_K, HM_L, COMBO_END};
@@ -224,6 +234,16 @@ const uint16_t PROGMEM fj_combo[] = {HM_F, HM_J, COMBO_END};
 const uint16_t PROGMEM fk_combo[] = {HM_F, HM_K, COMBO_END};
 const uint16_t PROGMEM fl_combo[] = {HM_F, HM_L, COMBO_END};
 
+const uint16_t PROGMEM io_combo[] = {KC_I, KC_O, COMBO_END};
+const uint16_t PROGMEM comma_dot_combo[] = {KC_COMM, KC_DOT, COMBO_END};
+const uint16_t PROGMEM we_combo[] = {KC_W, KC_E, COMBO_END};
+const uint16_t PROGMEM as_combo[] = {HM_A, HM_S, COMBO_END};
+
+const uint16_t PROGMEM ui_combo[] = {KC_U, KC_I, COMBO_END};
+const uint16_t PROGMEM m_comma_combo[] = {KC_M, KC_COMM, COMBO_END};
+const uint16_t PROGMEM yu_combo[] = {KC_Y, KC_U, COMBO_END};
+const uint16_t PROGMEM nm_combo[] = {KC_N, KC_M, COMBO_END};
+
 combo_t key_combos[] = {
     [KL_BSPC] = COMBO(kl_combo, KC_BSPC),
     [JK_ESC] = COMBO(jk_combo, KC_ESC),
@@ -231,13 +251,36 @@ combo_t key_combos[] = {
     [DH_WORD_LEFT]  = COMBO(dh_combo, LALT(KC_LEFT)),
     [DJ_WORD_DOWN]  = COMBO(dj_combo, LALT(KC_DOWN)),
     [DK_WORD_UP]    = COMBO(dk_combo, LALT(KC_UP)),
-    [DL_WORD_RIGHT] = COMBO(dl_combo, LALT(KC_RIGHT)),
+    [DL_WORD_RIGHT] = COMBO(dl_combo, LALT(KC_RGHT)),
 
     [FH_LINE_START] = COMBO(fh_combo, LGUI(KC_LEFT)),
     [FJ_DOC_END]    = COMBO(fj_combo, LGUI(KC_DOWN)),
     [FK_DOC_START]  = COMBO(fk_combo, LGUI(KC_UP)),
-    [FL_LINE_END]   = COMBO(fl_combo, LGUI(KC_RIGHT)),
+    [FL_LINE_END]   = COMBO(fl_combo, LGUI(KC_RGHT)),
+
+    [IO_ALT_BSPC]         = COMBO(io_combo, LALT(KC_BSPC)),
+    [COMMA_DOT_GUI_BSPC]  = COMBO(comma_dot_combo, LGUI(KC_BSPC)),
+    [WE_TAB]              = COMBO(we_combo, KC_TAB),
+    [AS_CTL_A]            = COMBO(as_combo, LCTL(KC_A)),
+
+    [UI_SELECT_WORD_LEFT]       = COMBO(ui_combo, LALT(LSFT(KC_LEFT))),
+    [M_COMMA_SELECT_WORD_RIGHT] = COMBO(m_comma_combo, LALT(LSFT(KC_RGHT))),
+    [YU_SELECT_LINE_LEFT]       = COMBO(yu_combo, LGUI(LSFT(KC_LEFT))),
+    [NM_SELECT_LINE_RIGHT]      = COMBO(nm_combo, LGUI(LSFT(KC_RGHT))),
 };
+
+// Ignore custom keycodes for the repeat key feature
+bool remember_last_key_user(uint16_t keycode, keyrecord_t* record,
+                            uint8_t* remembered_mods) {
+    switch (keycode) {
+        case LYR_LW:
+        case LYR_UP:
+        case LYR_LL:
+            return false;
+    }
+
+    return true;  // Other keys can be repeated.
+}
 
 // Extra keys are added for rotary encoder support in VIA
 #define LAYOUT_via( \
