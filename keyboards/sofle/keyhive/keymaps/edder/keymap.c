@@ -345,9 +345,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     */
     [_LOWER] = LAYOUT_via(
     KC_F1  , KC_F2  , KC_F3  , KC_F4  , KC_F5  , KC_F6  ,                         KC_F7  , KC_F8  , KC_F9  , KC_F10 , KC_F11 , KC_F12 ,
-    KC_ESC, KC_EXLM, KC_AT  , KC_HASH, KC_DLR , KC_PERC , _______,       MS_WHLL, KC_CIRC, KC_AMPR, KC_ASTR, KC_MINS, KC_PLUS, KC_UNDS,
-    KC_BSPC, KC_1   , KC_2   , KC_3   , KC_4   , KC_5   , _______,       MS_BTN3, KC_6   , KC_7   , KC_8   , KC_9   , KC_0   , KC_DQT ,
-    C(KC_A), KC_TILD, KC_EQL , KC_LPRN, KC_LBRC, KC_LCBR, _______,       MS_WHLR, KC_RCBR, KC_RBRC, KC_RPRN, KC_DOT , KC_GRV , KC_COLON,
+    KC_ESC, KC_EXLM, KC_AT  , KC_HASH, KC_DLR , KC_PERC , KC_VOLU,       MS_WHLL, KC_CIRC, KC_AMPR, KC_ASTR, KC_MINS, KC_PLUS, KC_UNDS,
+    KC_BSPC, KC_1   , KC_2   , KC_3   , KC_4   , KC_5   , KC_MUTE,       MS_BTN3, KC_6   , KC_7   , KC_8   , KC_9   , KC_0   , KC_DQT ,
+    C(KC_A), KC_TILD, KC_EQL , KC_LPRN, KC_LBRC, KC_LCBR, KC_VOLD,       MS_WHLR, KC_RCBR, KC_RBRC, KC_RPRN, KC_DOT , KC_GRV , KC_COLON,
                       LYR_LL, KC_LABK, _______, _______, _______,       _______, _______, _______, KC_RABK, _______
     ),
 
@@ -367,9 +367,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     */
     [_RAISE] = LAYOUT_via(
     _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX  , XXXXXXX,                         XXXXXXX, MS_BTN1, MS_BTN2, MS_BTN4, MS_BTN5, XXXXXXX,
-    _______, KC_INS , KC_HOME, KC_PGUP, LSG(KC_Z), XXXXXXX, KC_VOLU,      QK_REP ,  MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL , KC_TAB ,
-    _______, HM_DEL , HM_END , HM_PGDN, HM_BTN1  , MS_BTN2, KC_MUTE,      CM_TOGG,  KC_LEFT, KC_DOWN, KC_UP  , KC_RGHT, KC_BSPC, KC_ESC,
-    _______, G(KC_Z), G(KC_X), G(KC_C), G(KC_V)  , XXXXXXX, KC_VOLD,      QK_AREP,  MS_WHLR, MS_WHLU, MS_WHLD, MS_WHLL, A(KC_BSPC), G(KC_BSPC),
+    _______, KC_INS , KC_HOME, KC_PGUP, LSG(KC_Z), XXXXXXX, QK_REP ,      _______,  MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL , KC_TAB ,
+    _______, HM_DEL , HM_END , HM_PGDN, HM_BTN1  , MS_BTN2, CM_TOGG,      _______,  KC_LEFT, KC_DOWN, KC_UP  , KC_RGHT, KC_BSPC, KC_ESC,
+    _______, G(KC_Z), G(KC_X), G(KC_C), G(KC_V)  , XXXXXXX, QK_AREP,      _______,  MS_WHLR, MS_WHLU, MS_WHLD, MS_WHLL, A(KC_BSPC), G(KC_BSPC),
                       _______, _______, _______  , _______, _______,      _______, _______, _______, _______, LYR_LL
     ),
 

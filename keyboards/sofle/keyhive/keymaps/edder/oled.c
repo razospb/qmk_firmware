@@ -415,163 +415,163 @@ static const char *get_rgb_matrix_effect_name(void) {
     }
 
     switch (rgb_matrix_get_mode()) {
-        case RGB_MATRIX_SOLID_COLOR: return "solid\n     ";
+        case RGB_MATRIX_SOLID_COLOR: return "solid     ";
 
 #ifdef ENABLE_RGB_MATRIX_ALPHAS_MODS
-        case RGB_MATRIX_ALPHAS_MODS: return "alpha\n     ";
+        case RGB_MATRIX_ALPHAS_MODS: return "alpha     ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_GRADIENT_UP_DOWN
-        case RGB_MATRIX_GRADIENT_UP_DOWN: return "gr-ud\n     ";
+        case RGB_MATRIX_GRADIENT_UP_DOWN: return "grdt updwn";
 #endif
 #ifdef ENABLE_RGB_MATRIX_GRADIENT_LEFT_RIGHT
-        case RGB_MATRIX_GRADIENT_LEFT_RIGHT: return "gr-lr\n     ";
+        case RGB_MATRIX_GRADIENT_LEFT_RIGHT: return "grdt lftrg";
 #endif
 #ifdef ENABLE_RGB_MATRIX_BREATHING
-        case RGB_MATRIX_BREATHING: return "brthg\n     ";
+        case RGB_MATRIX_BREATHING: return "brthg     ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_BAND_SAT
-        case RGB_MATRIX_BAND_SAT: return "bnd-s\n     ";
+        case RGB_MATRIX_BAND_SAT: return "band satur";
 #endif
 #ifdef ENABLE_RGB_MATRIX_BAND_VAL
-        case RGB_MATRIX_BAND_VAL: return "bnd-v\n     ";
+        case RGB_MATRIX_BAND_VAL: return "band value";
 #endif
 #ifdef ENABLE_RGB_MATRIX_BAND_PINWHEEL_SAT
-        case RGB_MATRIX_BAND_PINWHEEL_SAT: return "pwh-s\n     ";
+        case RGB_MATRIX_BAND_PINWHEEL_SAT: return "pnwh satur";
 #endif
 #ifdef ENABLE_RGB_MATRIX_BAND_PINWHEEL_VAL
-        case RGB_MATRIX_BAND_PINWHEEL_VAL: return "pwh-v\n     ";
+        case RGB_MATRIX_BAND_PINWHEEL_VAL: return "pnwh value";
 #endif
 #ifdef ENABLE_RGB_MATRIX_BAND_SPIRAL_SAT
-        case RGB_MATRIX_BAND_SPIRAL_SAT: return "spr-s\n     ";
+        case RGB_MATRIX_BAND_SPIRAL_SAT: return "sprl satur";
 #endif
 #ifdef ENABLE_RGB_MATRIX_BAND_SPIRAL_VAL
-        case RGB_MATRIX_BAND_SPIRAL_VAL: return "spr-v\n     ";
+        case RGB_MATRIX_BAND_SPIRAL_VAL: return "sprl value";
 #endif
 #ifdef ENABLE_RGB_MATRIX_CYCLE_ALL
-        case RGB_MATRIX_CYCLE_ALL: return "cy-al";
+        case RGB_MATRIX_CYCLE_ALL: return "cycl all  ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_CYCLE_LEFT_RIGHT
-        case RGB_MATRIX_CYCLE_LEFT_RIGHT: return "cy-lr";
+        case RGB_MATRIX_CYCLE_LEFT_RIGHT: return "cycl lftrg";
 #endif
 #ifdef ENABLE_RGB_MATRIX_CYCLE_UP_DOWN
-        case RGB_MATRIX_CYCLE_UP_DOWN: return "cy-ud";
+        case RGB_MATRIX_CYCLE_UP_DOWN: return "cycl updwn";
 #endif
 #ifdef ENABLE_RGB_MATRIX_RAINBOW_MOVING_CHEVRON
-        case RGB_MATRIX_RAINBOW_MOVING_CHEVRON: return "chvrn";
+        case RGB_MATRIX_RAINBOW_MOVING_CHEVRON: return "chvrn     ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_CYCLE_OUT_IN
-        case RGB_MATRIX_CYCLE_OUT_IN: return "cy-io";
+        case RGB_MATRIX_CYCLE_OUT_IN: return "cycl outin";
 #endif
 #ifdef ENABLE_RGB_MATRIX_CYCLE_OUT_IN_DUAL
-        case RGB_MATRIX_CYCLE_OUT_IN_DUAL: return "cy-od";
+        case RGB_MATRIX_CYCLE_OUT_IN_DUAL: return "cycl oi-du";
 #endif
 #ifdef ENABLE_RGB_MATRIX_CYCLE_PINWHEEL
-        case RGB_MATRIX_CYCLE_PINWHEEL: return "cy-pw";
+        case RGB_MATRIX_CYCLE_PINWHEEL: return "cycl pnwhl";
 #endif
 #ifdef ENABLE_RGB_MATRIX_CYCLE_SPIRAL
-        case RGB_MATRIX_CYCLE_SPIRAL: return "cy-sp";
+        case RGB_MATRIX_CYCLE_SPIRAL: return "cycl spirl";
 #endif
 #ifdef ENABLE_RGB_MATRIX_DUAL_BEACON
-        case RGB_MATRIX_DUAL_BEACON: return "bcn-d";
+        case RGB_MATRIX_DUAL_BEACON: return "beac dual";
 #endif
 #ifdef ENABLE_RGB_MATRIX_RAINBOW_BEACON
-        case RGB_MATRIX_RAINBOW_BEACON: return "bcn-r";
+        case RGB_MATRIX_RAINBOW_BEACON: return "rnbw beacn";
 #endif
 #ifdef ENABLE_RGB_MATRIX_RAINBOW_PINWHEELS
-        case RGB_MATRIX_RAINBOW_PINWHEELS: return "r-pwh";
+        case RGB_MATRIX_RAINBOW_PINWHEELS: return "rnbw pnwhl";
 #endif
 #ifdef ENABLE_RGB_MATRIX_FLOWER_BLOOMING
-        case RGB_MATRIX_FLOWER_BLOOMING: return "flwer";
+        case RGB_MATRIX_FLOWER_BLOOMING: return "flwr bloom";
 #endif
 #ifdef ENABLE_RGB_MATRIX_RAINDROPS
-        case RGB_MATRIX_RAINDROPS: return "raind";
+        case RGB_MATRIX_RAINDROPS: return "rndrp     ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_JELLYBEAN_RAINDROPS
-        case RGB_MATRIX_JELLYBEAN_RAINDROPS: return "jelly";
+        case RGB_MATRIX_JELLYBEAN_RAINDROPS: return "jelly     ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_HUE_BREATHING
-        case RGB_MATRIX_HUE_BREATHING: return "h-brt";
+        case RGB_MATRIX_HUE_BREATHING: return "hue  brthg";
 #endif
 #ifdef ENABLE_RGB_MATRIX_HUE_PENDULUM
-        case RGB_MATRIX_HUE_PENDULUM: return "h-pnd";
+        case RGB_MATRIX_HUE_PENDULUM: return "hue  pndlm";
 #endif
 #ifdef ENABLE_RGB_MATRIX_HUE_WAVE
-        case RGB_MATRIX_HUE_WAVE: return "h-wve";
+        case RGB_MATRIX_HUE_WAVE: return "hue  waves";
 #endif
 #ifdef ENABLE_RGB_MATRIX_PIXEL_FRACTAL
-        case RGB_MATRIX_PIXEL_FRACTAL: return "px-fr";
+        case RGB_MATRIX_PIXEL_FRACTAL: return "pixl frctl";
 #endif
 #ifdef ENABLE_RGB_MATRIX_PIXEL_FLOW
-        case RGB_MATRIX_PIXEL_FLOW: return "px-fl";
+        case RGB_MATRIX_PIXEL_FLOW: return "pixl flow ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_PIXEL_RAIN
-        case RGB_MATRIX_PIXEL_RAIN: return "px-rn";
+        case RGB_MATRIX_PIXEL_RAIN: return "pixl rain ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_TYPING_HEATMAP
-        case RGB_MATRIX_TYPING_HEATMAP: return "heatm";
+        case RGB_MATRIX_TYPING_HEATMAP: return "heatm     ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_DIGITAL_RAIN
-        case RGB_MATRIX_DIGITAL_RAIN: return "dg-rn";
+        case RGB_MATRIX_DIGITAL_RAIN: return "digi rain ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_SOLID_REACTIVE_SIMPLE
-        case RGB_MATRIX_SOLID_REACTIVE_SIMPLE: return "rx-sm";
+        case RGB_MATRIX_SOLID_REACTIVE_SIMPLE: return "reax simpl";
 #endif
 #ifdef ENABLE_RGB_MATRIX_SOLID_REACTIVE
-        case RGB_MATRIX_SOLID_REACTIVE: return "rx-sd";
+        case RGB_MATRIX_SOLID_REACTIVE: return "reax solid";
 #endif
 #ifdef ENABLE_RGB_MATRIX_SOLID_REACTIVE_WIDE
-        case RGB_MATRIX_SOLID_REACTIVE_WIDE: return "rx-sw";
+        case RGB_MATRIX_SOLID_REACTIVE_WIDE: return "reax wide ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_SOLID_REACTIVE_MULTIWIDE
-        case RGB_MATRIX_SOLID_REACTIVE_MULTIWIDE: return "rx-mw";
+        case RGB_MATRIX_SOLID_REACTIVE_MULTIWIDE: return "reax mwide";
 #endif
 #ifdef ENABLE_RGB_MATRIX_SOLID_REACTIVE_CROSS
-        case RGB_MATRIX_SOLID_REACTIVE_CROSS: return "rx-cr";
+        case RGB_MATRIX_SOLID_REACTIVE_CROSS: return "reax crss ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_SOLID_REACTIVE_MULTICROSS
-        case RGB_MATRIX_SOLID_REACTIVE_MULTICROSS: return "rx-mc";
+        case RGB_MATRIX_SOLID_REACTIVE_MULTICROSS: return "reax mcrss ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_SOLID_REACTIVE_NEXUS
-        case RGB_MATRIX_SOLID_REACTIVE_NEXUS: return "rx-nx";
+        case RGB_MATRIX_SOLID_REACTIVE_NEXUS: return "reax nexs ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_SOLID_REACTIVE_MULTINEXUS
-        case RGB_MATRIX_SOLID_REACTIVE_MULTINEXUS: return "rx-mn";
+        case RGB_MATRIX_SOLID_REACTIVE_MULTINEXUS: return "reax mnexs";
 #endif
 #ifdef ENABLE_RGB_MATRIX_SPLASH
-        case RGB_MATRIX_SPLASH: return "splsh";
+        case RGB_MATRIX_SPLASH: return "splsh     ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_MULTISPLASH
-        case RGB_MATRIX_MULTISPLASH: return "sp-ms";
+        case RGB_MATRIX_MULTISPLASH: return "msplh     ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_SOLID_SPLASH
-        case RGB_MATRIX_SOLID_SPLASH: return "sp-ss";
+        case RGB_MATRIX_SOLID_SPLASH: return "sold splsh";
 #endif
 #ifdef ENABLE_RGB_MATRIX_SOLID_MULTISPLASH
-        case RGB_MATRIX_SOLID_MULTISPLASH: return "solms";
+        case RGB_MATRIX_SOLID_MULTISPLASH: return "sold msplh";
 #endif
 #ifdef ENABLE_RGB_MATRIX_STARLIGHT
-        case RGB_MATRIX_STARLIGHT: return "strlg";
+        case RGB_MATRIX_STARLIGHT: return "slght     ";
 #endif
 #ifdef ENABLE_RGB_MATRIX_STARLIGHT_SMOOTH
-        case RGB_MATRIX_STARLIGHT_SMOOTH: return "st-sm";
+        case RGB_MATRIX_STARLIGHT_SMOOTH: return "slghtsmoot";
 #endif
 #ifdef ENABLE_RGB_MATRIX_STARLIGHT_DUAL_HUE
-        case RGB_MATRIX_STARLIGHT_DUAL_HUE: return "st-dh";
+        case RGB_MATRIX_STARLIGHT_DUAL_HUE: return "slghtd-hue";
 #endif
 #ifdef ENABLE_RGB_MATRIX_STARLIGHT_DUAL_SAT
-        case RGB_MATRIX_STARLIGHT_DUAL_SAT: return "st-ds";
+        case RGB_MATRIX_STARLIGHT_DUAL_SAT: return "slghtd-sat";
 #endif
 #ifdef ENABLE_RGB_MATRIX_RIVERFLOW
-        case RGB_MATRIX_RIVERFLOW: return "river";
+        case RGB_MATRIX_RIVERFLOW: return "river     ";
 #endif
 
 #ifdef COMMUNITY_MODULE_PALETTEFX_ENABLE
-        case RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_GRADIENT: return "fx-gr";
-        case RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_FLOW:     return "fx-fl";
-        case RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_RIPPLE:   return "fx-rp";
-        case RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_SPARKLE:  return "fx-sp";
-        case RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_VORTEX:   return "fx-vt";
-        case RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_REACTIVE: return "fx-rc";
+        case RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_GRADIENT: return "pfx  grdnt";
+        case RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_FLOW:     return "pfx  flow ";
+        case RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_RIPPLE:   return "pfx  rpple";
+        case RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_SPARKLE:  return "pfx  sprkl";
+        case RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_VORTEX:   return "pfx  vortx";
+        case RGB_MATRIX_COMMUNITY_MODULE_PALETTEFX_REACTIVE: return "pfx  react";
 #endif
 
         default:
