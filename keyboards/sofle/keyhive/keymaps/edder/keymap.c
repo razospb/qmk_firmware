@@ -570,6 +570,22 @@ static void selection_process_encoder_keycode(uint16_t keycode) {
 
 // Custom keycode handling.
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+#ifdef OLED_ENABLE
+    // Advance the right-OLED sentence on key-down while preserving normal key output.
+    if (record->event.pressed && (keycode == QK_GESC || keycode == KC_SPC || keycode == KC_ENT)) {
+        if (is_keyboard_master()) {
+            lyric_advance();
+            oled_sync_pending = true;
+        }
+    }
+#endif
+
+    // Ordinary keycodes need no custom dispatch. Keep this path short because
+    // it runs for every physical key event.
+    if (keycode < SAFE_RANGE) {
+        return true;
+    }
+
     switch (keycode) {
         case LYR_LW:
             if (record->event.pressed) {
@@ -600,9 +616,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 }
             }
             return false;
-    }
 
-    switch (keycode) {
         case SEL_WPRV:
             if (record->event.pressed) {
                 tap_code16(selection_os == SEL_OS_MAC ? LALT(LSFT(KC_LEFT)) : LCTL(LSFT(KC_LEFT)));
@@ -741,24 +755,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 }
             }
             return false;
-    }
 
-    // Handle custom-keycode releases after updating the held-key state.
-    if ((keycode >= SAFE_RANGE) && !(record->event.pressed)) {
-        return false;
-    }
-
-#ifdef OLED_ENABLE
-    // Advance the right-OLED sentence on key-down while preserving normal key output.
-    if (record->event.pressed && (keycode == QK_GESC || keycode == KC_SPC || keycode == KC_ENT)) {
-        if (is_keyboard_master()) {
-            lyric_advance();
-            oled_sync_pending = true;
-        }
-    }
-#endif
-
-    switch (keycode) {
         case RGB_H:
             if (record->event.pressed) rgb_control_setting = RGB_SETTING_HUE;
             return false;
@@ -841,7 +838,8 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 }
             }
             return false;
-    }
 
-    return keycode < SAFE_RANGE;
+        default:
+            return false;
+    }
 }
