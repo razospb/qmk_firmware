@@ -35,7 +35,7 @@
 #define SPLIT_MODS_ENABLE
 
 // Layers & switching
-#define DYNAMIC_KEYMAP_LAYER_COUNT 6
+#define DYNAMIC_KEYMAP_LAYER_COUNT 7
 #define TAPPING_TOGGLE 2
 
 // Kinetic Mode Mouse settings

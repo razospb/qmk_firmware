@@ -24,7 +24,8 @@ enum custom_layers {
     _LOWER,
     _RAISE,
     _ADJUST,
-    _OPT
+    _OPT,
+    _SELECT
 };
 
 enum rgb_control_setting {
@@ -65,7 +66,15 @@ enum custom_keycodes {
     NAV_DOCS,
     NAV_DOCE,
     DEL_WPRV,
-    DEL_LPRV
+    DEL_LPRV,
+    SEL_ENLFTU,
+    SEL_ENLFTD,
+    SEL_ENRGTU,
+    SEL_ENRGTD,
+    SEL_SLCYC,
+    SEL_MDCYC,
+    SEL_COPY,
+    SEL_CUT
 };
 
 enum selection_os {
@@ -75,8 +84,25 @@ enum selection_os {
 
 static uint8_t selection_os = SEL_OS_MAC;
 
+enum selection_motion_mode {
+    SEL_MODE_NAV,
+    SEL_MODE_SELECT
+};
+
+enum selection_granularity {
+    SEL_GRANULARITY_CHAR,
+    SEL_GRANULARITY_WORD,
+    SEL_GRANULARITY_LINE,
+    SEL_GRANULARITY_COUNT
+};
+
+static uint8_t selection_motion_mode = SEL_MODE_NAV;
+static uint8_t selection_granularity = SEL_GRANULARITY_CHAR;
+
 // Base layer is the number of layers CYCLE selects from.
 #define BASE_LAYERS 3
+
+static void selection_process_encoder_keycode(uint16_t keycode);
 
 #ifdef OLED_ENABLE
 #    include "oled.c"
@@ -95,7 +121,7 @@ static oled_sync_data_t oled_last_sent_data;
 static uint16_t bongocat_pressed_rows[MATRIX_ROWS];
 
 static bool oled_sync_data_equal(const oled_sync_data_t *a, const oled_sync_data_t *b) {
-    return a->lyric_index == b->lyric_index && a->hue == b->hue && a->sat == b->sat && a->val == b->val && a->speed == b->speed && a->setting == b->setting && a->graphic_index == b->graphic_index && a->bongo_left_down == b->bongo_left_down && a->bongo_right_down == b->bongo_right_down;
+    return a->lyric_index == b->lyric_index && a->hue == b->hue && a->sat == b->sat && a->val == b->val && a->speed == b->speed && a->setting == b->setting && a->graphic_index == b->graphic_index && a->bongo_left_down == b->bongo_left_down && a->bongo_right_down == b->bongo_right_down && a->selection_mode == b->selection_mode && a->selection_granularity == b->selection_granularity;
 }
 
 void keyboard_post_init_user(void) {
@@ -138,6 +164,8 @@ void housekeeping_task_user(void) {
         // Left keyboard (QWERT side) drives the cat's right paw.
         .bongo_left_down  = bongocat_half_pressed(MATRIX_ROWS_PER_HAND, MATRIX_ROWS),
         .bongo_right_down = bongocat_half_pressed(0, MATRIX_ROWS_PER_HAND),
+        .selection_mode = selection_motion_mode,
+        .selection_granularity = selection_granularity,
     };
 
 #    ifdef RGB_MATRIX_ENABLE
@@ -285,21 +313,29 @@ bool remember_last_key_user(uint16_t keycode, keyrecord_t *record, uint8_t *reme
         case LYR_LW:
         case LYR_UP:
         case LYR_LL:
-        // case SEL_WPRV:
-        // case SEL_WNXT:
-        // case SEL_LPRV:
-        // case SEL_LNXT:
-        // case SEL_MWPRV:
-        // case SEL_MWNXT:
-        // case SEL_MLPRV:
-        // case SEL_MLNXT:
-        // case SEL_OSCYC:
-        // case NAV_PPRV:
-        // case NAV_PNXT:
-        // case NAV_DOCS:
-        // case NAV_DOCE:
-        // case DEL_WPRV:
-        // case DEL_LPRV:
+        case SEL_WPRV:
+        case SEL_WNXT:
+        case SEL_LPRV:
+        case SEL_LNXT:
+        case SEL_MWPRV:
+        case SEL_MWNXT:
+        case SEL_MLPRV:
+        case SEL_MLNXT:
+        case SEL_OSCYC:
+        case NAV_PPRV:
+        case NAV_PNXT:
+        case NAV_DOCS:
+        case NAV_DOCE:
+        case DEL_WPRV:
+        case DEL_LPRV:
+        case SEL_ENLFTU:
+        case SEL_ENLFTD:
+        case SEL_ENRGTU:
+        case SEL_ENRGTD:
+        case SEL_SLCYC:
+        case SEL_MDCYC:
+        case SEL_COPY:
+        case SEL_CUT:
             return false;
     }
 
@@ -310,7 +346,7 @@ bool remember_last_key_user(uint16_t keycode, keyrecord_t *record, uint8_t *reme
 #define LAYOUT_via( \
     LA1, LA2, LA3, LA4, LA5, LA6,           RA6, RA5, RA4, RA3, RA2, RA1, \
     LB1, LB2, LB3, LB4, LB5, LB6, LB7, RB7, RB6, RB5, RB4, RB3, RB2, RB1, \
-    LC1, LC2, LC4, LC4, LC5, LC6, LE1, RE6, RC6, RC5, RC4, RC3, RC2, RC1, \
+    LC1, LC2, LC3, LC4, LC5, LC6, LE1, RE6, RC6, RC5, RC4, RC3, RC2, RC1, \
     LD1, LD2, LD3, LD4, LD5, LD6, LD7, RD7, RD6, RD5, RD4, RD3, RD2, RD1, \
               LE2, LE3, LE4, LE5, LE6, RE5, RE4, RE3, RE2, RE1 \
     ) \
@@ -413,7 +449,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
      */
     [_ADJUST] = LAYOUT_via(
         CYCLE    , DM_REC1, DM_REC2, DM_PLY1, DM_PLY2, DM_RSTP,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, TO(_OPT),
-        OLED_CYC , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+        OLED_CYC , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, TO(_SELECT),
         SEL_OSCYC, XXXXXXX, XXXXXXX, XXXXXXX, MS_BTN1, MS_BTN2, XXXXXXX,    XXXXXXX, MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL , XXXXXXX,
         XXXXXXX  , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
                              LYR_LL, _______, _______, _______, _______,    _______, _______, _______, _______, _______
@@ -438,6 +474,15 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_CAPS, CM_A  , CM_R  , CM_S  , CM_T  , KC_G, KC_MPLY,   KC_MUTE, KC_M  , CM_N  , CM_E   , CM_I  , CM_O   , KC_QUOT,
         KC_LGUI, KC_Z  , KC_X  , KC_C  , KC_D  , KC_V, KC_MPRV,   MS_WHLD, KC_K  , KC_H  , KC_COMM, KC_DOT, KC_SLSH, KC_RGUI,
                     KC_LCTL, KC_LALT, OS_LSFT, _______, KC_SPC,   KC_ENT, _______, OS_RSFT, KC_RALT, KC_RCTL
+    ),
+
+    /* SELECT: encoder-driven navigation and selection */
+    [_SELECT] = LAYOUT_via(
+        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,   XXXXXXX  , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+        SEL_OSCYC, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, SEL_SLCYC, SEL_MDCYC, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+        XXXXXXX, XXXXXXX, XXXXXXX, SEL_COPY, SEL_CUT, XXXXXXX, XXXXXXX,   XXXXXXX  , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+                          XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,   TO(_QWERTY), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX
     ),
 };
 
@@ -472,6 +517,55 @@ bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
     }
 #endif
     return true;
+}
+
+
+// Translate encoder movement into an OS-aware navigation or selection shortcut.
+static void selection_send_arrow(uint16_t direction, bool selecting) {
+    const bool vertical = (direction == KC_UP || direction == KC_DOWN);
+    uint16_t keycode = direction;
+
+    if (selection_granularity == SEL_GRANULARITY_WORD && !vertical) {
+        if (selection_os == SEL_OS_MAC) {
+            keycode = selecting ? LALT(LSFT(direction)) : LALT(direction);
+        } else {
+            keycode = selecting ? LCTL(LSFT(direction)) : LCTL(direction);
+        }
+    } else if (selection_granularity == SEL_GRANULARITY_LINE) {
+        if (!vertical) {
+            if (selection_os == SEL_OS_MAC) {
+                keycode = selecting ? LGUI(LSFT(direction)) : LGUI(direction);
+            } else {
+                uint16_t boundary = (direction == KC_LEFT) ? KC_HOME : KC_END;
+                keycode = selecting ? LSFT(boundary) : boundary;
+            }
+        } else if (selection_os == SEL_OS_MAC) {
+            keycode = selecting ? LGUI(LSFT(direction)) : LGUI(direction);
+        } else {
+            uint16_t boundary = (direction == KC_UP) ? KC_HOME : KC_END;
+            keycode = selecting ? LCTL(LSFT(boundary)) : LCTL(boundary);
+        }
+    } else if (selecting) {
+        keycode = LSFT(direction);
+    }
+
+    tap_code16(keycode);
+}
+
+static void selection_encoder_action(uint8_t index, bool clockwise) {
+    // Left encoder: clockwise = down, counterclockwise = up.
+    // Right encoder: clockwise = right, counterclockwise = left.
+    const uint16_t direction = (index == 0)
+        ? (clockwise ? KC_DOWN : KC_UP)
+        : (clockwise ? KC_RGHT : KC_LEFT);
+
+    selection_send_arrow(direction, selection_motion_mode == SEL_MODE_SELECT);
+}
+
+static void selection_process_encoder_keycode(uint16_t keycode) {
+    const uint8_t index = (keycode == SEL_ENLFTU || keycode == SEL_ENLFTD) ? 0 : 1;
+    const bool clockwise = (keycode == SEL_ENLFTU || keycode == SEL_ENRGTU);
+    selection_encoder_action(index, clockwise);
 }
 
 // Custom keycode handling.
@@ -586,6 +680,46 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         case NAV_DOCE:
             if (record->event.pressed) {
                 tap_code16(selection_os == SEL_OS_MAC ? LGUI(KC_DOWN) : LCTL(KC_END));
+            }
+            return false;
+
+        case SEL_ENLFTU:
+        case SEL_ENLFTD:
+        case SEL_ENRGTU:
+        case SEL_ENRGTD:
+            if (record->event.pressed) {
+                selection_process_encoder_keycode(keycode);
+            }
+            return false;
+
+        case SEL_SLCYC:
+            if (record->event.pressed) {
+                selection_motion_mode = (selection_motion_mode == SEL_MODE_NAV)
+                    ? SEL_MODE_SELECT : SEL_MODE_NAV;
+#ifdef OLED_ENABLE
+                oled_sync_pending = true;
+#endif
+            }
+            return false;
+
+        case SEL_MDCYC:
+            if (record->event.pressed) {
+                selection_granularity = (selection_granularity + 1) % SEL_GRANULARITY_COUNT;
+#ifdef OLED_ENABLE
+                oled_sync_pending = true;
+#endif
+            }
+            return false;
+
+        case SEL_COPY:
+            if (record->event.pressed) {
+                tap_code16(selection_os == SEL_OS_MAC ? LGUI(KC_C) : LCTL(KC_C));
+            }
+            return false;
+
+        case SEL_CUT:
+            if (record->event.pressed) {
+                tap_code16(selection_os == SEL_OS_MAC ? LGUI(KC_X) : LCTL(KC_X));
             }
             return false;
 

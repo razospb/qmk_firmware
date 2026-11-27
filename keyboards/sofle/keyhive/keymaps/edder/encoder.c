@@ -44,6 +44,17 @@ void matrix_scan_user(void) {
 }
 
 bool encoder_update_user(uint8_t index, bool clockwise) {
+    // In SELECT mode, emit the dedicated custom keycodes. In every other
+    // layer, preserve the existing synthetic matrix-key behavior.
+    if (get_highest_layer(layer_state) == _SELECT) {
+        if (index == 0) {
+            selection_process_encoder_keycode(clockwise ? SEL_ENLFTU : SEL_ENLFTD);
+        } else {
+            selection_process_encoder_keycode(clockwise ? SEL_ENRGTU : SEL_ENRGTD);
+        }
+        return false;
+    }
+
     encoder_action_register(index, clockwise);
     return false;
 };
