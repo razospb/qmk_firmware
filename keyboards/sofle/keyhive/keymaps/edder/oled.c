@@ -99,7 +99,10 @@ LYRIC(38, "Our hearts are the compass to keep us on track.");
 
 // Append additional lyrics when needed.
 static const char *const lyric_sentences[LYRIC_COUNT] PROGMEM = {
-    lyric_0, lyric_1, lyric_2, lyric_3, lyric_4, lyric_5, lyric_6, lyric_7, lyric_8, lyric_9, lyric_10, lyric_11, lyric_12, lyric_13, lyric_14, lyric_15, lyric_16, lyric_17, lyric_18, lyric_19, lyric_20, lyric_21, lyric_22, lyric_23, lyric_24, lyric_25, lyric_26, lyric_27, lyric_28, lyric_29, lyric_30, lyric_31, lyric_32, lyric_33, lyric_34, lyric_35, lyric_36, lyric_37, lyric_38,
+    lyric_0, lyric_1, lyric_2, lyric_3, lyric_4, lyric_5, lyric_6, lyric_7, lyric_8, lyric_9, lyric_10,
+    lyric_11, lyric_12, lyric_13, lyric_14, lyric_15, lyric_16, lyric_17, lyric_18, lyric_19, lyric_20,
+    lyric_21, lyric_22, lyric_23, lyric_24, lyric_25, lyric_26, lyric_27, lyric_28, lyric_29, lyric_30,
+    lyric_31, lyric_32, lyric_33, lyric_34, lyric_35, lyric_36, lyric_37, lyric_38,
 };
 
 /*
@@ -683,16 +686,26 @@ static void print_rgb_control_screen(void) {
 
 #endif
 
-// Render the two independent selection controls on the portrait OLED.
+// Center the labels on the 32px-wide portrait display and extend active
+// highlights across the entire width. Each glyph is 6px wide (5 columns).
 static void print_selection_screen(void) {
-    static const char *const labels[] = {"Nav", "Sel", "Chr", "Wrd", "Lne"};
-    static const uint8_t     rows[]   = {2, 5, 8, 11, 14};
+    static const char *const labels[] = {" Nav ", " Sel ", " Chr ", " Wrd ", " Lne "};
+    static const uint8_t rows[] = {1, 3, 8, 10, 12};
 
     oled_clear();
     for (uint8_t i = 0; i < 5; i++) {
-        const bool active = (i == oled_slave_data.selection_mode) || (i >= 2 && (i - 2) == oled_slave_data.selection_granularity);
+        const bool active = (i == oled_slave_data.selection_mode) ||
+                            (i >= 2 && (i - 2) == oled_slave_data.selection_granularity);
         oled_set_cursor(0, rows[i]);
-        oled_write(labels[i], active);
+        oled_write(labels[i], active); // 5 characters = 30 of 32 pixels
+
+        // Fill the remaining two pixels at the right edge of an active row.
+        if (active) {
+            for (uint8_t y = rows[i] * 8; y < rows[i] * 8 + 8; y++) {
+                oled_write_pixel(30, y, true);
+                oled_write_pixel(31, y, true);
+            }
+        }
     }
 }
 
