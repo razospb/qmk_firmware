@@ -313,33 +313,38 @@ bool remember_last_key_user(uint16_t keycode, keyrecord_t *record, uint8_t *reme
         case LYR_LW:
         case LYR_UP:
         case LYR_LL:
-        case SEL_WPRV:
-        case SEL_WNXT:
-        case SEL_LPRV:
-        case SEL_LNXT:
-        case SEL_MWPRV:
-        case SEL_MWNXT:
-        case SEL_MLPRV:
-        case SEL_MLNXT:
-        case SEL_OSCYC:
-        case NAV_PPRV:
-        case NAV_PNXT:
-        case NAV_DOCS:
-        case NAV_DOCE:
-        case DEL_WPRV:
-        case DEL_LPRV:
-        case SEL_ENLFTU:
-        case SEL_ENLFTD:
-        case SEL_ENRGTU:
-        case SEL_ENRGTD:
-        case SEL_SLCYC:
-        case SEL_MDCYC:
-        case SEL_COPY:
-        case SEL_CUT:
             return false;
     }
 
     return true; // Other keys can be repeated.
+}
+
+// Define alternate keycodes for QMK's Alternate Repeat Key.
+uint16_t get_alt_repeat_key_keycode_user(uint16_t keycode, uint8_t mods) {
+    switch (keycode) {
+        case SEL_WPRV:  return SEL_WNXT;
+        case SEL_WNXT:  return SEL_WPRV;
+
+        case SEL_LPRV:  return SEL_LNXT;
+        case SEL_LNXT:  return SEL_LPRV;
+
+        case SEL_MWPRV: return SEL_MWNXT;
+        case SEL_MWNXT: return SEL_MWPRV;
+
+        case SEL_MLPRV: return SEL_MLNXT;
+        case SEL_MLNXT: return SEL_MLPRV;
+
+        case NAV_PPRV:  return NAV_PNXT;
+        case NAV_PNXT:  return NAV_PPRV;
+
+        case NAV_DOCS:  return NAV_DOCE;
+        case NAV_DOCE:  return NAV_DOCS;
+
+        case DEL_WPRV:  return DEL_LPRV;
+        case DEL_LPRV:  return DEL_WPRV;
+    }
+
+    return KC_TRNS;
 }
 
 // Extra keys are added for rotary encoder support in VIA
