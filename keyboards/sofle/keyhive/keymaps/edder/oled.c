@@ -361,7 +361,7 @@ static void print_matrix(void) {
 
 static const char *get_rgb_matrix_effect_name(void) {
     if (!rgb_matrix_is_enabled()) {
-        return "off  ";
+        return "off       ";
     }
 
     switch (rgb_matrix_get_mode()) {
