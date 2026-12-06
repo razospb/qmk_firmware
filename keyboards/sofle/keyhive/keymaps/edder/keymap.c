@@ -74,7 +74,10 @@ enum custom_keycodes {
     SEL_SLCYC,
     SEL_MDCYC,
     SEL_COPY,
-    SEL_CUT
+    SEL_CUT,
+    SEL_PASTE,
+    SEL_UNDO,
+    SEL_REDO
 };
 
 enum selection_os {
@@ -255,32 +258,34 @@ enum combos {
 
     UI_SELECT_WORD_LEFT,
     M_COMMA_SELECT_WORD_RIGHT,
-    YU_SELECT_LINE_LEFT,
-    NM_SELECT_LINE_RIGHT,
+    // YU_SELECT_LINE_LEFT,
+    // NM_SELECT_LINE_RIGHT,
 };
 
-const uint16_t PROGMEM kl_combo[] = {HM_K, HM_L, COMBO_END};
-const uint16_t PROGMEM jk_combo[] = {HM_J, HM_K, COMBO_END};
+// Combo names are retained from the original QWERTY layout.
+// Their keycodes now follow the same physical positions on Colemak-DH.
+const uint16_t PROGMEM kl_combo[] = {CM_E, CM_I, COMBO_END};
+const uint16_t PROGMEM jk_combo[] = {CM_N, CM_E, COMBO_END};
 
-const uint16_t PROGMEM dh_combo[] = {HM_D, KC_H, COMBO_END};
-const uint16_t PROGMEM dj_combo[] = {HM_D, HM_J, COMBO_END};
-const uint16_t PROGMEM dk_combo[] = {HM_D, HM_K, COMBO_END};
-const uint16_t PROGMEM dl_combo[] = {HM_D, HM_L, COMBO_END};
+const uint16_t PROGMEM dh_combo[] = {CM_S, KC_M, COMBO_END};
+const uint16_t PROGMEM dj_combo[] = {CM_S, CM_N, COMBO_END};
+const uint16_t PROGMEM dk_combo[] = {CM_S, CM_E, COMBO_END};
+const uint16_t PROGMEM dl_combo[] = {CM_S, CM_I, COMBO_END};
 
-const uint16_t PROGMEM fh_combo[] = {HM_F, KC_H, COMBO_END};
-const uint16_t PROGMEM fj_combo[] = {HM_F, HM_J, COMBO_END};
-const uint16_t PROGMEM fk_combo[] = {HM_F, HM_K, COMBO_END};
-const uint16_t PROGMEM fl_combo[] = {HM_F, HM_L, COMBO_END};
+const uint16_t PROGMEM fh_combo[] = {CM_T, KC_M, COMBO_END};
+const uint16_t PROGMEM fj_combo[] = {CM_T, CM_N, COMBO_END};
+const uint16_t PROGMEM fk_combo[] = {CM_T, CM_E, COMBO_END};
+const uint16_t PROGMEM fl_combo[] = {CM_T, CM_I, COMBO_END};
 
-const uint16_t PROGMEM io_combo[]        = {KC_I, KC_O, COMBO_END};
+const uint16_t PROGMEM io_combo[]        = {KC_U, KC_Y, COMBO_END};
 const uint16_t PROGMEM comma_dot_combo[] = {KC_COMM, KC_DOT, COMBO_END};
-const uint16_t PROGMEM we_combo[]        = {KC_W, KC_E, COMBO_END};
-const uint16_t PROGMEM as_combo[]        = {HM_A, HM_S, COMBO_END};
+const uint16_t PROGMEM we_combo[]        = {KC_W, KC_F, COMBO_END};
+const uint16_t PROGMEM as_combo[]        = {CM_A, CM_R, COMBO_END};
 
-const uint16_t PROGMEM ui_combo[]      = {KC_U, KC_I, COMBO_END};
-const uint16_t PROGMEM m_comma_combo[] = {KC_M, KC_COMM, COMBO_END};
-const uint16_t PROGMEM yu_combo[]      = {KC_Y, KC_U, COMBO_END};
-const uint16_t PROGMEM nm_combo[]      = {KC_N, KC_M, COMBO_END};
+const uint16_t PROGMEM ui_combo[]      = {KC_L, KC_U, COMBO_END};
+const uint16_t PROGMEM m_comma_combo[] = {KC_H, KC_COMM, COMBO_END};
+// const uint16_t PROGMEM yu_combo[]      = {KC_J, KC_L, COMBO_END};
+// const uint16_t PROGMEM nm_combo[]      = {KC_K, KC_H, COMBO_END};
 
 combo_t key_combos[] = {
     [KL_BSPC] = COMBO(kl_combo, KC_BSPC),
@@ -303,8 +308,8 @@ combo_t key_combos[] = {
 
     [UI_SELECT_WORD_LEFT]       = COMBO(ui_combo, SEL_WPRV),
     [M_COMMA_SELECT_WORD_RIGHT] = COMBO(m_comma_combo, SEL_WNXT),
-    [YU_SELECT_LINE_LEFT]       = COMBO(yu_combo, SEL_LPRV),
-    [NM_SELECT_LINE_RIGHT]      = COMBO(nm_combo, SEL_LNXT),
+    // [YU_SELECT_LINE_LEFT]       = COMBO(yu_combo, SEL_LPRV),
+    // [NM_SELECT_LINE_RIGHT]      = COMBO(nm_combo, SEL_LNXT),
 };
 
 // Ignore custom keycodes for the repeat key feature
@@ -432,9 +437,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
      */
     [_RAISE] = LAYOUT_via(
         _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX  , XXXXXXX,                      XXXXXXX, MS_BTN1, MS_BTN2, MS_BTN4, MS_BTN5  , XXXXXXX,
-        _______, KC_INS , KC_HOME, KC_PGUP, LSG(KC_Z), XXXXXXX, QK_REP ,    _______, MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL   , KC_TAB,
-        _______, HM_DEL , HM_END , HM_PGDN, HM_BTN1  , MS_BTN2, CM_TOGG,    _______, KC_LEFT, KC_DOWN, KC_UP  , KC_RGHT, KC_BSPC  , KC_ESC,
-        _______, G(KC_Z), G(KC_X), G(KC_C), G(KC_V)  , XXXXXXX, QK_AREP,    _______, MS_WHLR, MS_WHLU, MS_WHLD, MS_WHLL, A(KC_BSPC), G(KC_BSPC),
+        SEL_LPRV, KC_INS , KC_HOME, KC_PGUP, LSG(KC_Z), XXXXXXX, QK_REP ,    _______, MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL   , KC_TAB,
+        SEL_LNXT, HM_DEL , HM_END , HM_PGDN, HM_BTN1  , MS_BTN2, CM_TOGG,    _______, KC_LEFT, KC_DOWN, KC_UP  , KC_RGHT, KC_BSPC  , KC_ESC,
+        _______, SEL_UNDO, SEL_CUT, SEL_COPY, SEL_PASTE, SEL_REDO, QK_AREP,    _______, MS_WHLR, MS_WHLU, MS_WHLD, MS_WHLL, A(KC_BSPC), G(KC_BSPC),
                             _______, _______, _______, _______, _______,    _______, _______, _______, _______, LYR_LL
     ),
 
@@ -490,6 +495,12 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                           XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,   TO(_QWERTY), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX
     ),
 };
+
+// Initialize Colemak-DH as the default when EEPROM is initialized/reset.
+// Existing EEPROM settings are preserved until the EEPROM is cleared.
+void eeconfig_init_user(void) {
+    set_single_persistent_default_layer(_COLEMAK);
+}
 
 // Handler for layer locking using QMK's tri-mode enable
 static void update_adjust_layer(void) {
@@ -739,6 +750,24 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         case SEL_CUT:
             if (record->event.pressed) {
                 tap_code16(selection_os == SEL_OS_MAC ? LGUI(KC_X) : LCTL(KC_X));
+            }
+            return false;
+
+        case SEL_PASTE:
+            if (record->event.pressed) {
+                tap_code16(selection_os == SEL_OS_MAC ? LGUI(KC_V) : LCTL(KC_V));
+            }
+            return false;
+
+        case SEL_UNDO:
+            if (record->event.pressed) {
+                tap_code16(selection_os == SEL_OS_MAC ? LGUI(KC_Z) : LCTL(KC_Z));
+            }
+            return false;
+
+        case SEL_REDO:
+            if (record->event.pressed) {
+                tap_code16(selection_os == SEL_OS_MAC ? LGUI(LSFT(KC_Z)) : LCTL(KC_Y));
             }
             return false;
 
