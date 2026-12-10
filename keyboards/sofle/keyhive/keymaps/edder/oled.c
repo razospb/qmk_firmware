@@ -22,6 +22,7 @@
 
 // Bongo Cat frame bitmaps are kept in a separate header.
 #include "bongocat_frames.h"
+#include "luna_frames.h"
 
 // Small split-RPC payload shared by the master and slave OLEDs.
 typedef struct {
@@ -36,6 +37,10 @@ typedef struct {
     uint8_t bongo_right_down;
     uint8_t selection_mode;
     uint8_t selection_granularity;
+    uint8_t wpm;
+    uint8_t shift_held;
+    uint8_t ctrl_held;
+    uint8_t jump_id;
 } oled_sync_data_t;
 
 // The slave OLED renders these values. The master sends updates only when
@@ -52,6 +57,10 @@ static oled_sync_data_t oled_slave_data = {
     .bongo_right_down      = 0,
     .selection_mode        = 0,
     .selection_granularity = 0,
+    .wpm                   = 0,
+    .shift_held            = 0,
+    .ctrl_held             = 0,
+    .jump_id               = 0,
 };
 
 // Max = "Small steps carry us! Through quiet nights toward brighter days one word at a time!!"
@@ -136,6 +145,7 @@ typedef struct {
 } oled_graphic_t;
 
 #define OLED_GRAPHIC_BONGOCAT 3
+#define OLED_GRAPHIC_LUNA     4
 
 // The OLED framebuffer is 128x32: four pages, 128 bytes per page.
 // Each paw occupies one 64x32 half (8 bytes per page).
@@ -144,10 +154,17 @@ typedef struct {
 #define BONGOCAT_HALF_BYTES 64
 
 static uint8_t bongocat_framebuffer[512];
+static uint8_t bongocat_display_buffer[512];
 static bool    bongocat_framebuffer_initialized = false;
 static bool    bongocat_last_left_down          = false;
 static bool    bongocat_last_right_down         = false;
 static bool    bongocat_frame_dirty             = true;
+static uint8_t bongocat_last_wpm                = 0xFF;
+
+// Shift the 128px bitmap left by 32px, reserving the rightmost 32px
+// for the WPM readout. The cat remains visible; the table is cropped.
+#define BONGOCAT_SHIFT_PIXELS 16
+#define BONGOCAT_WPM_COLUMN   17
 
 static void bongocat_copy_half(const uint8_t *frame, bool right_half) {
     const uint8_t half_offset = right_half ? BONGOCAT_HALF_BYTES : 0;
@@ -184,11 +201,213 @@ static void render_bongocat_narrow(void) {
         bongocat_frame_dirty     = true;
     }
 
-    // Compose only the changed half in RAM; QMK's OLED driver handles the
-    // framebuffer transfer. No redraw is requested while the state is stable.
+    const uint8_t wpm = oled_slave_data.wpm;
+    const bool wpm_changed = wpm != bongocat_last_wpm;
+    const bool frame_changed = bongocat_frame_dirty;
+
+    // Rebuild and transfer the bitmap only when a paw actually changes.
+    // WPM updates affect text alone, so they do not need a 512-byte redraw.
     if (bongocat_frame_dirty) {
-        oled_write_raw((const char *)bongocat_framebuffer, sizeof(bongocat_framebuffer));
+        for (uint8_t page = 0; page < BONGOCAT_PAGE_COUNT; page++) {
+            const uint16_t page_offset = (uint16_t)page * BONGOCAT_PAGE_BYTES;
+
+            for (uint8_t x = 0; x < BONGOCAT_PAGE_BYTES - BONGOCAT_SHIFT_PIXELS; x++) {
+                bongocat_display_buffer[page_offset + x] =
+                    bongocat_framebuffer[page_offset + x + BONGOCAT_SHIFT_PIXELS];
+            }
+
+            for (uint8_t x = BONGOCAT_PAGE_BYTES - BONGOCAT_SHIFT_PIXELS; x < BONGOCAT_PAGE_BYTES; x++) {
+                bongocat_display_buffer[page_offset + x] = 0;
+            }
+        }
+
+        oled_clear();
+        oled_set_cursor(0, 0);
+        oled_write_raw((const char *)bongocat_display_buffer, sizeof(bongocat_display_buffer));
+
+        // The right-side 32px column is 5 OLED text cells wide.
+        // Center the static label alongside the changing WPM value.
+        oled_set_cursor(BONGOCAT_WPM_COLUMN, 1);
+        oled_write("wpm", false);
         bongocat_frame_dirty = false;
+    }
+
+    if (frame_changed || wpm_changed || bongocat_last_wpm == 0xFF) {
+        char wpm_text[4] = {
+            (char)('0' + (wpm / 100)),
+            (char)('0' + ((wpm / 10) % 10)),
+            (char)('0' + (wpm % 10)),
+            '\0',
+        };
+        oled_set_cursor(BONGOCAT_WPM_COLUMN, 2);
+        oled_write(wpm_text, false);
+        bongocat_last_wpm = wpm;
+    }
+}
+
+// Luna uses the portrait 32x128 canvas, with WPM at the top.
+#define LUNA_ANIM_FRAME_DURATION 200
+#define LUNA_JUMP_DURATION       300
+#define LUNA_JUMP_REDRAW         16
+#define LUNA_JUMP_HEIGHT         22
+
+typedef enum {
+    LUNA_STATE_BARK,
+    LUNA_STATE_SNEAK,
+    LUNA_STATE_SIT,
+    LUNA_STATE_WALK,
+    LUNA_STATE_RUN,
+} luna_state_t;
+
+static uint32_t luna_anim_timer = 0;
+static uint32_t luna_jump_timer = 0;
+static uint32_t luna_jump_redraw_timer = 0;
+static uint8_t  luna_current_frame = 0;
+static uint8_t  luna_last_wpm = 0xFF;
+static uint8_t  luna_last_jump_id = 0;
+static luna_state_t luna_last_state = LUNA_STATE_SIT;
+static bool luna_initialized = false;
+static bool luna_jump_active = false;
+static const uint8_t *luna_last_frame = NULL;
+static uint8_t luna_last_y_offset = 104;
+
+static void luna_draw_bitmap(const uint8_t *frame, uint8_t y_offset, bool pixel_on) {
+    // Luna is drawn in the 32x128 logical canvas used by OLED_ROTATION_270.
+    // Each frame is 32px wide, stored as three 8px-high pages.
+    // The same routine draws and erases a sprite, avoiding a full-screen clear.
+    for (uint8_t page = 0; page < 3; page++) {
+        for (uint8_t x = 0; x < 32; x++) {
+            const uint8_t column = pgm_read_byte(&frame[page * 32 + x]);
+            for (uint8_t bit = 0; bit < 8; bit++) {
+                if (column & (1U << bit)) {
+                    oled_write_pixel(x, y_offset + page * 8 + bit, pixel_on);
+                }
+            }
+        }
+    }
+}
+
+static void render_luna_narrow(void) {
+    const uint8_t wpm = oled_slave_data.wpm;
+    luna_state_t state;
+
+    if (oled_slave_data.shift_held) {
+        state = LUNA_STATE_BARK;
+    } else if (oled_slave_data.ctrl_held) {
+        state = LUNA_STATE_SNEAK;
+    } else if (wpm <= 10) {
+        state = LUNA_STATE_SIT;
+    } else if (wpm <= 40) {
+        state = LUNA_STATE_WALK;
+    } else {
+        state = LUNA_STATE_RUN;
+    }
+
+    // A new jump ID starts a timed animation; holding Space cannot extend it.
+    bool jump_started = false;
+    if (oled_slave_data.jump_id != luna_last_jump_id) {
+        luna_last_jump_id = oled_slave_data.jump_id;
+        if (state == LUNA_STATE_WALK || state == LUNA_STATE_RUN) {
+            luna_jump_active = true;
+            jump_started = true;
+            luna_jump_timer = timer_read32();
+            luna_jump_redraw_timer = luna_jump_timer;
+        }
+    }
+
+    const uint32_t jump_elapsed = timer_elapsed32(luna_jump_timer);
+    const bool jump_finished = luna_jump_active && jump_elapsed >= LUNA_JUMP_DURATION;
+    if (jump_finished) {
+        luna_jump_active = false;
+    }
+
+    const bool first_render = !luna_initialized;
+    const bool state_changed = first_render || state != luna_last_state;
+    const bool frame_due = timer_elapsed32(luna_anim_timer) >= LUNA_ANIM_FRAME_DURATION;
+    const bool wpm_changed = wpm != luna_last_wpm;
+    const bool jump_frame_due = luna_jump_active && timer_elapsed32(luna_jump_redraw_timer) >= LUNA_JUMP_REDRAW;
+
+    if (!state_changed && !frame_due && !wpm_changed && !jump_frame_due &&
+        !jump_started && !jump_finished) {
+        return;
+    }
+
+    if (state_changed) {
+        luna_current_frame = 0;
+        luna_anim_timer = timer_read32();
+        // Do not carry a jump into an ineligible animation state.
+        if (state == LUNA_STATE_SIT || state == LUNA_STATE_BARK || state == LUNA_STATE_SNEAK) {
+            luna_jump_active = false;
+        }
+    } else if (frame_due) {
+        luna_current_frame ^= 1;
+        luna_anim_timer = timer_read32();
+    }
+
+    if (jump_frame_due || !luna_jump_active) {
+        luna_jump_redraw_timer = timer_read32();
+    }
+
+    // Calculate a simple parabolic arc: fast takeoff, brief apex, then landing.
+    uint8_t jump_height = 0;
+    if (luna_jump_active) {
+        const uint32_t t = timer_elapsed32(luna_jump_timer);
+        const uint32_t d = LUNA_JUMP_DURATION;
+        jump_height = (uint8_t)((4UL * LUNA_JUMP_HEIGHT * t * (d - t)) / (d * d));
+    }
+    const uint8_t y_offset = 104 - jump_height;
+
+    const uint8_t *frame;
+    switch (state) {
+        case LUNA_STATE_BARK:
+            frame = luna_bark[luna_current_frame];
+            break;
+        case LUNA_STATE_SNEAK:
+            frame = luna_sneak[luna_current_frame];
+            break;
+        case LUNA_STATE_SIT:
+            frame = luna_sit[luna_current_frame];
+            break;
+        case LUNA_STATE_WALK:
+            frame = luna_walk[luna_current_frame];
+            break;
+        case LUNA_STATE_RUN:
+        default:
+            frame = luna_run[luna_current_frame];
+            break;
+    }
+
+    // Clear the display only when entering Luna's screen. On animation updates,
+    // erase the previous sprite in place and draw the new one over it.
+    if (first_render) {
+        oled_clear();
+    } else if (luna_last_frame != NULL) {
+        luna_draw_bitmap(luna_last_frame, luna_last_y_offset, false);
+    }
+
+    // WPM occupies a fixed area above Luna, so refresh it only when it changes.
+    if (first_render || wpm_changed) {
+        char wpm_text[4] = {
+            (char)('0' + (wpm / 100)),
+            (char)('0' + ((wpm / 10) % 10)),
+            (char)('0' + (wpm % 10)),
+            '\0',
+        };
+        oled_set_cursor(1, 0);
+        oled_write("wpm", false);
+        oled_set_cursor(1, 1);
+        oled_write(wpm_text, false);
+    }
+
+    luna_draw_bitmap(frame, y_offset, true);
+    luna_last_frame = frame;
+    luna_last_y_offset = y_offset;
+    luna_last_state = state;
+    luna_last_wpm = wpm;
+    luna_initialized = true;
+
+    if (luna_jump_active) {
+        luna_jump_redraw_timer = timer_read32();
     }
 }
 
@@ -196,6 +415,7 @@ static const oled_graphic_t oled_graphics[] PROGMEM = {
     {signature},
     {karera},
     {bongocat_paws_up},
+    {0}, // Luna is animated and rendered separately.
 };
 
 #define OLED_GRAPHIC_COUNT (1 + (sizeof(oled_graphics) / sizeof(oled_graphics[0])))
@@ -216,6 +436,9 @@ static void oled_graphic_set_index(uint8_t index) {
         if (index == OLED_GRAPHIC_BONGOCAT) {
             bongocat_framebuffer_initialized = false;
             bongocat_frame_dirty             = true;
+        } else if (index == OLED_GRAPHIC_LUNA) {
+            luna_initialized = false;
+            luna_anim_timer = timer_read32();
         }
     }
 }
@@ -224,6 +447,10 @@ static void print_graphic_narrow(void) {
     // The graphics registry starts at index 1; index 0 is lyrics.
     if (oled_slave_data.graphic_index == OLED_GRAPHIC_BONGOCAT) {
         render_bongocat_narrow();
+        return;
+    }
+    if (oled_slave_data.graphic_index == OLED_GRAPHIC_LUNA) {
+        render_luna_narrow();
         return;
     }
 
@@ -329,23 +556,41 @@ static void print_lyric_narrow(void) {
 #define MATRIX_DISPLAY_Y 110
 
 static void print_matrix(void) {
-    for (uint8_t x = 0; x < MATRIX_ROWS; x++) {
-        for (uint8_t y = 0; y < MATRIX_COLS; y++) {
-            if (x >= 5) {
-                oled_write_pixel(MATRIX_DISPLAY_X - y + 14, MATRIX_DISPLAY_Y + x - 3, (matrix_get_row(x) & (1 << y)) > 0);
-            } else {
-                oled_write_pixel(MATRIX_DISPLAY_X + y + 2, MATRIX_DISPLAY_Y + x + 2, (matrix_get_row(x) & (1 << y)) > 0);
+    // Cache each row so unchanged key pixels are not rewritten on every OLED task.
+    static uint16_t previous_rows[MATRIX_ROWS];
+    static bool matrix_display_initialized = false;
+
+    for (uint8_t row = 0; row < MATRIX_ROWS; row++) {
+        const uint16_t current_row = matrix_get_row(row);
+        const uint16_t changed_bits = matrix_display_initialized
+            ? (current_row ^ previous_rows[row])
+            : ((1U << MATRIX_COLS) - 1U);
+
+        for (uint8_t col = 0; col < MATRIX_COLS; col++) {
+            if (changed_bits & (1U << col)) {
+                const bool pressed = (current_row & (1U << col)) != 0;
+                if (row >= 5) {
+                    oled_write_pixel(MATRIX_DISPLAY_X - col + 14, MATRIX_DISPLAY_Y + row - 3, pressed);
+                } else {
+                    oled_write_pixel(MATRIX_DISPLAY_X + col + 2, MATRIX_DISPLAY_Y + row + 2, pressed);
+                }
             }
         }
+
+        previous_rows[row] = current_row;
     }
 
-    for (uint8_t x = 0; x < 18; x++) {
-        oled_write_pixel(MATRIX_DISPLAY_X + x, MATRIX_DISPLAY_Y - 2, true);
-        oled_write_pixel(MATRIX_DISPLAY_X + x, MATRIX_DISPLAY_Y + 9, true);
-    }
-    for (uint8_t y = 0; y < 9; y++) {
-        oled_write_pixel(MATRIX_DISPLAY_X - 1, MATRIX_DISPLAY_Y + y - 1, true);
-        oled_write_pixel(MATRIX_DISPLAY_X + 18, MATRIX_DISPLAY_Y + y - 1, true);
+    // The border never changes; draw it once after the first matrix render.
+    if (!matrix_display_initialized) {
+        for (uint8_t x = 0; x < 18; x++) {
+            oled_write_pixel(MATRIX_DISPLAY_X + x, MATRIX_DISPLAY_Y - 2, true);
+            oled_write_pixel(MATRIX_DISPLAY_X + x, MATRIX_DISPLAY_Y + 9, true);
+        }
+        for (uint8_t y = 0; y < 9; y++) {
+            oled_write_pixel(MATRIX_DISPLAY_X - 1, MATRIX_DISPLAY_Y + y - 1, true);
+            oled_write_pixel(MATRIX_DISPLAY_X + 18, MATRIX_DISPLAY_Y + y - 1, true);
+        }
+        matrix_display_initialized = true;
     }
 }
 
@@ -738,6 +983,9 @@ static void oled_render_slave_screen(oled_screen_t screen) {
         if (screen == OLED_SCREEN_GRAPHIC && oled_slave_data.graphic_index == OLED_GRAPHIC_BONGOCAT) {
             bongocat_framebuffer_initialized = false;
             bongocat_frame_dirty             = true;
+        } else if (screen == OLED_SCREEN_GRAPHIC && oled_slave_data.graphic_index == OLED_GRAPHIC_LUNA) {
+            luna_initialized = false;
+            luna_anim_timer = timer_read32();
         }
         previous_screen       = screen;
         previous_screen_valid = true;
@@ -760,7 +1008,13 @@ static void oled_render_slave_screen(oled_screen_t screen) {
             break;
 
         case OLED_SCREEN_GRAPHIC:
-            set_slave_oled_rotation(OLED_ROTATION_180);
+            // Luna uses the same portrait orientation as the RGB controls.
+            // Other bitmap graphics retain the normal landscape orientation.
+            set_slave_oled_rotation(
+                oled_slave_data.graphic_index == OLED_GRAPHIC_LUNA
+                    ? OLED_ROTATION_270
+                    : OLED_ROTATION_180
+            );
             print_graphic_narrow();
             break;
 

@@ -18,7 +18,7 @@ LAYER_LOCK_ENABLE = yes
 # TRI_LAYER_ENABLE = yes
 # Disabling stuff for saving space
 RGBLIGHT_ENABLE = no
-WPM_ENABLE = no
+WPM_ENABLE = yes
 AUDIO_ENABLE = no
 CONSOLE_ENABLE = no
 MAGIC_ENABLE = no

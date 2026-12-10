@@ -130,13 +130,14 @@ static void selection_process_encoder_keycode(uint16_t keycode);
 static bool             oled_sync_pending     = false;
 static bool             oled_sync_initialized = false;
 static oled_sync_data_t oled_last_sent_data;
+static uint8_t luna_jump_id = 0;
 
 // Track held physical matrix positions so overlapping presses on one half
 // keep that paw down until the final key on that half is released.
 static uint16_t bongocat_pressed_rows[MATRIX_ROWS];
 
 static bool oled_sync_data_equal(const oled_sync_data_t *a, const oled_sync_data_t *b) {
-    return a->lyric_index == b->lyric_index && a->hue == b->hue && a->sat == b->sat && a->val == b->val && a->speed == b->speed && a->setting == b->setting && a->graphic_index == b->graphic_index && a->bongo_left_down == b->bongo_left_down && a->bongo_right_down == b->bongo_right_down && a->selection_mode == b->selection_mode && a->selection_granularity == b->selection_granularity;
+    return a->lyric_index == b->lyric_index && a->hue == b->hue && a->sat == b->sat && a->val == b->val && a->speed == b->speed && a->setting == b->setting && a->graphic_index == b->graphic_index && a->bongo_left_down == b->bongo_left_down && a->bongo_right_down == b->bongo_right_down && a->selection_mode == b->selection_mode && a->selection_granularity == b->selection_granularity && a->wpm == b->wpm && a->shift_held == b->shift_held && a->ctrl_held == b->ctrl_held && a->jump_id == b->jump_id;
 }
 
 void keyboard_post_init_user(void) {
@@ -181,6 +182,10 @@ void housekeeping_task_user(void) {
         .bongo_right_down = bongocat_half_pressed(0, MATRIX_ROWS_PER_HAND),
         .selection_mode = selection_motion_mode,
         .selection_granularity = selection_granularity,
+        .wpm = get_current_wpm(),
+        .shift_held = (get_mods() & MOD_MASK_SHIFT) != 0,
+        .ctrl_held = (get_mods() & MOD_MASK_CTRL) != 0,
+        .jump_id = luna_jump_id,
     };
 
 #    ifdef RGB_MATRIX_ENABLE
@@ -473,7 +478,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         CYCLE    , DM_REC1, DM_REC2, DM_PLY1, DM_PLY2, DM_RSTP,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, TO(_OPT),
         OLED_CYC , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, TO(_SELECT),
         SEL_OSCYC, XXXXXXX, XXXXXXX, XXXXXXX, MS_BTN1, MS_BTN2, XXXXXXX,    XXXXXXX, MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL , TG(_COLEMAK_PLAIN),
-        XXXXXXX  , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+        XXXXXXX  , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX, XXXXXXX, QK_AREP, QK_REP , XXXXXXX, XXXXXXX, XXXXXXX,
                              LYR_LL, _______, _______, _______, _______,    _______, _______, _______, _______, _______
     ),
 
@@ -608,9 +613,22 @@ static void selection_process_encoder_keycode(uint16_t keycode) {
 // Custom keycode handling.
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 #ifdef OLED_ENABLE
-    // Advance the right-OLED sentence on key-down while preserving normal key output.
-    if (record->event.pressed && (keycode == QK_GESC || keycode == KC_SPC || keycode == KC_ENT)) {
-        if (is_keyboard_master()) {
+    if (is_keyboard_master()) {
+        // Space triggers one complete jump only while Luna is walking/running.
+        // Sitting (low WPM), barking (Shift), and sneaking (Ctrl) disable jumps.
+        if (keycode == KC_SPC && record->event.pressed) {
+            const bool barking = (get_mods() & MOD_MASK_SHIFT) != 0;
+            const bool sneaking = (get_mods() & MOD_MASK_CTRL) != 0;
+            const bool sitting = get_current_wpm() <= 10;
+
+            if (!barking && !sneaking && !sitting) {
+                luna_jump_id++;
+                oled_sync_pending = true;
+            }
+        }
+
+        // Advance the right-OLED sentence on key-down while preserving normal key output.
+        if (record->event.pressed && (keycode == QK_GESC || keycode == KC_SPC || keycode == KC_ENT)) {
             lyric_advance();
             oled_sync_pending = true;
         }
