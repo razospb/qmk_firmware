@@ -21,11 +21,12 @@
 enum custom_layers {
     _QWERTY,
     _COLEMAK,
+    _COLEMAK_PLAIN,
     _LOWER,
     _RAISE,
     _ADJUST,
     _OPT,
-    _SELECT
+    _SELECT,
 };
 
 enum rgb_control_setting {
@@ -78,6 +79,17 @@ enum custom_keycodes {
     SEL_PASTE,
     SEL_UNDO,
     SEL_REDO
+};
+
+enum tap_dance_ids {
+    TD_LCBR_LABK,
+    TD_RCBR_RABK
+};
+
+// Single tap: { / }; double tap: < / >.
+tap_dance_action_t tap_dance_actions[] = {
+    [TD_LCBR_LABK] = ACTION_TAP_DANCE_DOUBLE(KC_LCBR, KC_LABK),
+    [TD_RCBR_RABK] = ACTION_TAP_DANCE_DOUBLE(KC_RCBR, KC_RABK)
 };
 
 enum selection_os {
@@ -415,9 +427,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
      */
     [_LOWER] = LAYOUT_via(
         KC_F1   , KC_F2  , KC_F3  , KC_F4  , KC_F5  , KC_F6  ,                     KC_F7  , KC_F8  , KC_F9  , KC_F10 , KC_F11 , KC_F12,
-        KC_ESC  , KC_EXLM, KC_AT  , KC_HASH, KC_DLR , KC_PERC, KC_VOLU,   MS_WHLL, KC_CIRC, KC_AMPR, KC_ASTR, KC_MINS, KC_PLUS, KC_UNDS,
-        KC_BSPC , KC_1   , KC_2   , KC_3   , KC_4   , KC_5   , KC_MUTE,   MS_BTN3, KC_6   , KC_7   , KC_8   , KC_9   , KC_0   , KC_DQT,
-        C(KC_A) , KC_TILD, KC_EQL , KC_LPRN, KC_LBRC, KC_LCBR, KC_VOLD,   MS_WHLR, KC_RCBR, KC_RBRC, KC_RPRN, KC_DOT , KC_GRV , KC_COLON,
+        KC_ESC  , KC_EXLM, KC_AT  , KC_HASH, KC_DLR , KC_PERC,          KC_VOLU,   MS_WHLL, KC_CIRC, KC_AMPR, KC_ASTR, KC_MINS, KC_PLUS, KC_UNDS,
+        KC_BSPC , KC_1   , KC_2   , KC_3   , KC_4   , KC_5   ,          KC_MUTE,   MS_BTN3, KC_6   , KC_7   , KC_8   , KC_9   , KC_0   , KC_DQT,
+        C(KC_A) , KC_TILD, KC_EQL , KC_LPRN, KC_LBRC, TD(TD_LCBR_LABK), KC_VOLD,   MS_WHLR, TD(TD_RCBR_RABK), KC_RBRC, KC_RPRN, KC_DOT , KC_GRV , KC_COLON,
                             LYR_LL, _______, KC_LABK, _______, _______,   _______, _______, KC_RABK, _______, _______
     ),
 
@@ -460,7 +472,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_ADJUST] = LAYOUT_via(
         CYCLE    , DM_REC1, DM_REC2, DM_PLY1, DM_PLY2, DM_RSTP,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, TO(_OPT),
         OLED_CYC , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, TO(_SELECT),
-        SEL_OSCYC, XXXXXXX, XXXXXXX, XXXXXXX, MS_BTN1, MS_BTN2, XXXXXXX,    XXXXXXX, MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL , XXXXXXX,
+        SEL_OSCYC, XXXXXXX, XXXXXXX, XXXXXXX, MS_BTN1, MS_BTN2, XXXXXXX,    XXXXXXX, MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL , TG(_COLEMAK_PLAIN),
         XXXXXXX  , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
                              LYR_LL, _______, _______, _______, _______,    _______, _______, _______, _______, _______
     ),
@@ -493,6 +505,15 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         SEL_OSCYC, XXXXXXX, XXXXXXX, XXXXXXX , MS_BTN1, MS_BTN2, SEL_SLCYC, SEL_MDCYC, MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, XXXXXXX, XXXXXXX,
         XXXXXXX  , XXXXXXX, SEL_CUT, SEL_COPY, XXXXXXX, XXXXXXX, XXXXXXX,   XXXXXXX  , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
                           XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,   TO(_QWERTY), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX
+    ),
+
+    /* Plain Colemak-DH: identical to _COLEMAK, with ordinary keycodes. */
+    [_COLEMAK_PLAIN] = LAYOUT_via(
+        KC_ESC , KC_1  , KC_2  , KC_3  , KC_4  , KC_5,                     KC_6  , KC_7  , KC_8   , KC_9  , KC_0   , KC_BSPC,
+        KC_TAB , KC_Q  , KC_W  , KC_F  , KC_P  , KC_B, KC_MNXT,   MS_WHLU, KC_J  , KC_L  , KC_U   , KC_Y  , KC_SCLN, KC_BSLS,
+        KC_CAPS, KC_A  , KC_R  , KC_S  , KC_T  , KC_G, KC_MPLY,   KC_MUTE, KC_M  , KC_N  , KC_E   , KC_I  , KC_O   , KC_QUOT,
+        KC_LGUI, KC_Z  , KC_X  , KC_C  , KC_D  , KC_V, KC_MPRV,   MS_WHLD, KC_K  , KC_H  , KC_COMM, KC_DOT, KC_SLSH, KC_RGUI,
+                    KC_LCTL, KC_LALT, OS_LSFT, _______, KC_SPC,   KC_ENT, _______, OS_RSFT, KC_RALT, KC_RCTL
     ),
 };
 

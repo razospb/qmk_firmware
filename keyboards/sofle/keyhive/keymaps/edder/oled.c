@@ -830,6 +830,9 @@ static void print_status_narrow(void) {
         case _COLEMAK:
             oled_write("clmak", false);
             break;
+        case _COLEMAK_PLAIN:
+            oled_write("cmpln", false);
+            break;
         case _SELECT:
             oled_write("selct", false);
             break;

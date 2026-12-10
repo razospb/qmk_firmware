@@ -13,6 +13,7 @@ CAPS_WORD_ENABLE = yes
 DYNAMIC_MACRO_ENABLE = yes
 REPEAT_KEY_ENABLE = yes
 COMBO_ENABLE = yes
+TAP_DANCE_ENABLE = yes
 LAYER_LOCK_ENABLE = yes
 # TRI_LAYER_ENABLE = yes
 # Disabling stuff for saving space
