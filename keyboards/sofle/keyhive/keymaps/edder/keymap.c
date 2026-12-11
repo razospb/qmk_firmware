@@ -50,8 +50,8 @@ enum custom_keycodes {
     RGB_VU,
     RGB_VD,
     OLED_CYC,
-    LYR_LW,
-    LYR_UP,
+    TH_LSFT,
+    TH_RSFT,
     LYR_LL,
     SEL_WPRV,
     SEL_WNXT,
@@ -332,8 +332,8 @@ combo_t key_combos[] = {
 // Ignore custom keycodes for the repeat key feature
 bool remember_last_key_user(uint16_t keycode, keyrecord_t *record, uint8_t *remembered_mods) {
     switch (keycode) {
-        case LYR_LW:
-        case LYR_UP:
+        case TH_LSFT:
+        case TH_RSFT:
         case LYR_LL:
             return false;
     }
@@ -392,66 +392,22 @@ uint16_t get_alt_repeat_key_keycode_user(uint16_t keycode, uint8_t mods) {
 
 // Default keymap. This can be changed in Via. Use oled.c to change beavior that Via cannot change.
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
-    /*
-     * QWERTY
-     * ,-----------------------------------------.                    ,-----------------------------------------.
-     * | ESC  |   1  |   2  |   3  |   4  |   5  |-------.  E  ,-------|   6  |   7  |   8  |   9  |   0  | Bspc |
-     * |------+------+------+------+------+------| Next  |< N >| MsWUp |------+------+------+------+------+------|
-     * | Tab  |   Q  |   W  |   E  |   R  |   T  |-------.  C  ,-------|   Y  |   U  |   I  |   O  |   P  |  \   |
-     * |------+------+------+------+------+------| Pause |< O >| Mute  |------+------+------+------+------+------|
-     * | CAPS |   A  |   S  |   D  |   F  |   G  |-------.  D  ,-------|   H  |   J  |   K  |   L  |   ;  |  '   |
-     * |------+------+------+------+------+------| Prev  |< E >| MsWDn |------+------+------+------+------+------|
-     * |LShft |   Z  |   X  |   C  |   V  |   B  |-------|  R  |-------|   N  |   M  |   ,  |   .  |   /  |RShft |
-     * `-----------------------------------------/       /      \      \-----------------------------------------'
-     *            | LCtl | LAlt |LGui  |LOWER | /Space  /        \Enter \  |RAISE |RGui  | RAlt | RCtl |
-     *            |      |      |      |      |/       /          \      \ |      |      |      |      |
-     *            `-----------------------------------'            '------''---------------------------'
-     */
-
     [_QWERTY] = LAYOUT_via(
         KC_ESC  , KC_1  , KC_2  , KC_3  , KC_4  , KC_5  ,                       KC_6  , KC_7   , KC_8   , KC_9   , KC_0, KC_BSPC,
-        KC_TAB  , KC_Q  , KC_W  , KC_E  , KC_R  , KC_T  , KC_MNXT,     MS_WHLU, KC_Y  , KC_U   , KC_I   , KC_O   , KC_P, KC_BSLS,
-        KC_CAPS , HM_A  , HM_S  , HM_D  , HM_F  , KC_G  , KC_MPLY,     KC_MUTE, KC_H  , HM_J   , HM_K   , HM_L   , HM_SCLN, KC_QUOT,
-        KC_LGUI , KC_Z  , KC_X  , KC_C  , KC_V  , KC_B  , KC_MPRV,     MS_WHLD, KC_N  , KC_M   , KC_COMM, KC_DOT , KC_SLSH, KC_RGUI,
-                       KC_LCTL, KC_LALT, OS_LSFT, LYR_LW, KC_SPC ,     KC_ENT , LYR_UP, OS_RSFT, KC_RALT, KC_RCTL
+        KC_TAB  , KC_Q  , KC_W  , KC_E  , KC_R  , KC_T  , KC_MNXT,    MS_WHLU, KC_Y  , KC_U   , KC_I   , KC_O   , KC_P, KC_BSLS,
+        KC_CAPS , HM_A  , HM_S  , HM_D  , HM_F  , KC_G  , KC_MPLY,    KC_MUTE, KC_H  , HM_J   , HM_K   , HM_L   , HM_SCLN, KC_QUOT,
+        OS_LSFT , KC_Z  , KC_X  , KC_C  , KC_V  , KC_B  , KC_MPRV,    MS_WHLD, KC_N  , KC_M   , KC_COMM, KC_DOT , KC_SLSH, OS_RSFT,
+                      KC_LCTL, KC_LALT, KC_LGUI, TH_LSFT, KC_SPC ,    KC_ENT, TH_RSFT, KC_RGUI, KC_RALT, KC_RCTL
     ),
 
-    /* LOWER
-     * ,-----------------------------------------.                    ,-----------------------------------------.
-     * |  F1  |  F2  |  F3  |  F4  |  F5  |  F6  |-------.  E  ,-------|  F7  |  F8  |  F9  | F10  | F11  | F12  |
-     * |------+------+------+------+------+------|       |< N >| MsWRg |------+------+------+------+------+------|
-     * | Tab  |   !  |   @  |   #  |   $  |   (  |-------.  C  ,-------|   )  |   7  |   8  |   9  |   0  |   _  |
-     * |------+------+------+------+------+------|       |< O >|       |------+------+------+------+------+------|
-     * | CAPS |   %  |   ^  |   &  |   *  |   {  |-------.  D  ,-------|   }  |   4  |   5  |   6  |   :  |   "  |
-     * |------+------+------+------+------+------|       |< E >| MsWLe |------+------+------+------+------+------|
-     * | LCtrl|   =  |   -  |   +  |   ~  |   [  |-------|  R  |-------|   ]  |   1  |   2  |   3  |   `  | RCtrl|
-     * `-----------------------------------------/       /      \      \-----------------------------------------'
-     *            |      |      |      |      | /       /        \      \  |      |      |      |      |
-     *            |      |      |      |      |/       /          \      \ |      |      |      |      |
-     *            `-----------------------------------'            '------''---------------------------'
-     */
     [_LOWER] = LAYOUT_via(
         KC_F1   , KC_F2  , KC_F3  , KC_F4  , KC_F5  , KC_F6  ,                     KC_F7  , KC_F8  , KC_F9  , KC_F10 , KC_F11 , KC_F12,
         KC_ESC  , KC_EXLM, KC_AT  , KC_HASH, KC_DLR , KC_PERC,          KC_VOLU,   MS_WHLL, KC_CIRC, KC_AMPR, KC_ASTR, KC_MINS, KC_PLUS, KC_UNDS,
         KC_BSPC , KC_1   , KC_2   , KC_3   , KC_4   , KC_5   ,          KC_MUTE,   MS_BTN3, KC_6   , KC_7   , KC_8   , KC_9   , KC_0   , KC_DQT,
         C(KC_A) , KC_TILD, KC_EQL , KC_LPRN, KC_LBRC, TD(TD_LCBR_LABK), KC_VOLD,   MS_WHLR, TD(TD_RCBR_RABK), KC_RBRC, KC_RPRN, KC_DOT , KC_GRV , KC_COLON,
-                            LYR_LL, _______, KC_LABK, _______, _______,   _______, _______, KC_RABK, _______, _______
+                            LYR_LL, _______, _______, _______, _______,   _______, _______, _______, _______, _______
     ),
 
-    /* RAISE
-     * ,-----------------------------------------.                    ,-----------------------------------------.
-     * |      |      |      |      |      |      |-------.  E  ,-------|      |      |      |      |      |
-     * |------+------+------+------+------+------|       |< N >|       |------+------+------+------+------+------|
-     * |      | Ins  | Home | PgUp |      |      |-------.  C  ,-------|      |      |      |      |      |      |
-     * |------+------+------+------+------+------|       |< O >|       |------+------+------+------+------+------|
-     * |      | Del  | End  | PgDn |LClick|RClick |-------.  D  ,-------|  H   |  J   |  K   |  L   | Bspc |      |
-     * |------+------+------+------+------+------|       |< E >|       |------+------+------+------+------+------|
-     * |      | Undo |  Cut | Copy | Paste|      |-------|  R  |-------| M←   | M↓   | M↑   | M→   | Del  |      |
-     * `-----------------------------------------/       /      \      \-----------------------------------------'
-     *            |      |      |      |      | /       /        \      \  |      |      |      |      |
-     *            |      |      |      |      |/       /          \      \ |      |      |      |      |
-     *            `-----------------------------------'            '------''---------------------------'
-     */
     [_RAISE] = LAYOUT_via(
         _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX  , XXXXXXX,                      XXXXXXX, MS_BTN1, MS_BTN2, MS_BTN4, MS_BTN5  , XXXXXXX,
         SEL_LPRV, KC_INS , KC_HOME, KC_PGUP, LSG(KC_Z), XXXXXXX, QK_REP ,    _______, MS_LEFT, MS_DOWN, MS_UP  , MS_RGHT, KC_DEL   , KC_TAB,
@@ -460,20 +416,6 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                             _______, _______, _______, _______, _______,    _______, _______, _______, _______, LYR_LL
     ),
 
-    /* ADJUST
-     * ,----------------------------------------.                      ,-----------------------------------------.
-     * |Cycle |      |      |      |      |      |-------.  E  ,-------|       |      |      |      |      |CG_TOGG
-     * |------+------+------+------+------+------|       |< N >|       |------+------+------+------+------+------|
-     * |      |      |      |      |      |      |-------.  C  ,-------|      |      |      |      |      |      |
-     * |------+------+------+------+------+------|       |< O >|       |------+------+------+------+------+------|
-     * |      |      |      |      |      |      |-------.  D  ,-------|      | VOLDO| MUTE | VOLUP|      |      |
-     * |------+------+------+------+------+------|       |< E >|       |------+------+------+------+------+------|
-     * |      |      |      |      |      |      |-------|  R  |-------|      | PREV | PLAY | NEXT |      |      |
-     * `-----------------------------------------/      /       \      \-----------------------------------------'
-     *            |      |      |      |      | /       /        \      \  |      |      |      |      |
-     *            |      |      |      |      |/       /          \      \ |      |      |      |      |
-     *            `-----------------------------------'            '------''---------------------------'
-     */
     [_ADJUST] = LAYOUT_via(
         CYCLE    , DM_REC1, DM_REC2, DM_PLY1, DM_PLY2, DM_RSTP,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, TO(_OPT),
         OLED_CYC , XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, TO(_SELECT),
@@ -496,11 +438,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     ),
 
     [_COLEMAK] = LAYOUT_via(
-        KC_ESC , KC_1  , KC_2  , KC_3  , KC_4  , KC_5,                     KC_6  , KC_7  , KC_8   , KC_9  , KC_0   , KC_BSPC,
-        KC_TAB , KC_Q  , KC_W  , KC_F  , KC_P  , KC_B, KC_MNXT,   MS_WHLU, KC_J  , KC_L  , KC_U   , KC_Y  , KC_SCLN, KC_BSLS,
-        KC_CAPS, CM_A  , CM_R  , CM_S  , CM_T  , KC_G, KC_MPLY,   KC_MUTE, KC_M  , CM_N  , CM_E   , CM_I  , CM_O   , KC_QUOT,
-        KC_LGUI, KC_Z  , KC_X  , KC_C  , KC_D  , KC_V, KC_MPRV,   MS_WHLD, KC_K  , KC_H  , KC_COMM, KC_DOT, KC_SLSH, KC_RGUI,
-                    KC_LCTL, KC_LALT, OS_LSFT, _______, KC_SPC,   KC_ENT, _______, OS_RSFT, KC_RALT, KC_RCTL
+        KC_ESC , KC_1  , KC_2  , KC_3  , KC_4  , KC_5,                     KC_6   , KC_7  , KC_8   , KC_9  , KC_0   , KC_BSPC,
+        KC_TAB , KC_Q  , KC_W  , KC_F  , KC_P  , KC_B, KC_MNXT,   MS_WHLU, KC_J   , KC_L  , KC_U   , KC_Y  , KC_SCLN, KC_BSLS,
+        KC_CAPS, CM_A  , CM_R  , CM_S  , CM_T  , KC_G, KC_MPLY,   KC_MUTE, KC_M   , CM_N  , CM_E   , CM_I  , CM_O   , KC_QUOT,
+        OS_LSFT, KC_Z  , KC_X  , KC_C  , KC_D  , KC_V, KC_MPRV,   MS_WHLD, KC_K   , KC_H  , KC_COMM, KC_DOT, KC_SLSH, OS_RSFT,
+                   KC_LCTL, KC_LALT, KC_LGUI, TH_LSFT, KC_SPC ,    KC_ENT, TH_RSFT, KC_RGUI, KC_RALT, KC_RCTL
     ),
 
     /* SELECT: encoder-driven navigation and selection */
@@ -514,11 +456,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     /* Plain Colemak-DH: identical to _COLEMAK, with ordinary keycodes. */
     [_COLEMAK_PLAIN] = LAYOUT_via(
-        KC_ESC , KC_1  , KC_2  , KC_3  , KC_4  , KC_5,                     KC_6  , KC_7  , KC_8   , KC_9  , KC_0   , KC_BSPC,
-        KC_TAB , KC_Q  , KC_W  , KC_F  , KC_P  , KC_B, KC_MNXT,   MS_WHLU, KC_J  , KC_L  , KC_U   , KC_Y  , KC_SCLN, KC_BSLS,
-        KC_CAPS, KC_A  , KC_R  , KC_S  , KC_T  , KC_G, KC_MPLY,   KC_MUTE, KC_M  , KC_N  , KC_E   , KC_I  , KC_O   , KC_QUOT,
-        KC_LGUI, KC_Z  , KC_X  , KC_C  , KC_D  , KC_V, KC_MPRV,   MS_WHLD, KC_K  , KC_H  , KC_COMM, KC_DOT, KC_SLSH, KC_RGUI,
-                    KC_LCTL, KC_LALT, OS_LSFT, _______, KC_SPC,   KC_ENT, _______, OS_RSFT, KC_RALT, KC_RCTL
+        _______, KC_1  , KC_2  , KC_3  , KC_4  , KC_5,                     KC_6  , KC_7  , KC_8   , KC_9  , KC_0   , _______,
+        _______, KC_Q  , KC_W  , KC_F  , KC_P  , KC_B, _______,   _______, KC_J  , KC_L  , KC_U   , KC_Y  , KC_SCLN, _______,
+        _______, KC_A  , KC_R  , KC_S  , KC_T  , KC_G, _______,   _______, KC_M  , KC_N  , KC_E   , KC_I  , KC_O   , _______,
+        _______, KC_Z  , KC_X  , KC_C  , KC_D  , KC_V, _______,   _______, KC_K  , KC_H  , KC_COMM, KC_DOT, KC_SLSH, _______,
+                   _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______
     ),
 };
 
@@ -527,6 +469,14 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 void eeconfig_init_user(void) {
     set_single_persistent_default_layer(_COLEMAK);
 }
+
+// Speculative dual-role thumb keys: layer immediately, one-shot Shift on tap.
+typedef struct {
+    uint16_t pressed_at;
+    bool     pressed;
+} thumb_dual_role_state_t;
+
+static thumb_dual_role_state_t thumb_shift_state[2];
 
 // Handler for layer locking using QMK's tri-mode enable
 static void update_adjust_layer(void) {
@@ -642,25 +592,36 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     }
 
     switch (keycode) {
-        case LYR_LW:
+        case TH_LSFT:
+        case TH_RSFT: {
+            const uint8_t index = (keycode == TH_RSFT);
+            const uint8_t layer = index ? _RAISE : _LOWER;
+            const uint8_t mod = MOD_BIT(index ? KC_RSFT : KC_LSFT);
+            thumb_dual_role_state_t *state = &thumb_shift_state[index];
+
             if (record->event.pressed) {
-                layer_on(_LOWER);
-            } else if (!is_layer_locked(_LOWER)) {
-                layer_off(_LOWER);
+                state->pressed_at = timer_read();
+                state->pressed = true;
+
+                // Speculative hold: make the layer available immediately.
+                layer_on(layer);
+                update_adjust_layer();
+            } else if (state->pressed) {
+                const bool tapped = timer_elapsed(state->pressed_at) < TAPPING_TERM;
+                state->pressed = false;
+
+                // Roll back the speculative layer before registering one-shot Shift.
+                if (!is_layer_locked(layer)) {
+                    layer_off(layer);
+                }
+                update_adjust_layer();
+
+                if (tapped) {
+                    add_oneshot_mods(mod);
+                }
             }
-
-            update_adjust_layer();
             return false;
-
-        case LYR_UP:
-            if (record->event.pressed) {
-                layer_on(_RAISE);
-            } else if (!is_layer_locked(_RAISE)) {
-                layer_off(_RAISE);
-            }
-
-            update_adjust_layer();
-            return false;
+        }
 
         case LYR_LL:
             if (record->event.pressed) {
